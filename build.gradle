@@ -5,7 +5,7 @@ plugins {
 }
 
 version = '0.2.0'
-group = 'com.lettercraft'
+group = 'io.github.ghfoxmy.lettercraft'
 base {
 	archivesName = 'lettercraft'
 }

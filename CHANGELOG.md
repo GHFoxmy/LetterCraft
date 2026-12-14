@@ -27,7 +27,7 @@
 
 ### 工程
 
-- Java 包名统一为 `com.lettercraft`，源码目录同步迁移。
+- Java 包名统一为 `io.github.ghfoxmy.lettercraft`，源码目录同步迁移。
 - 模组图标重绘为信封与火漆印章图案，替换此前低对比度的占位图；`mods.toml` 的 `logoFile` 指向 `icon.png`。
 - `authors` 字段改为 `LetterCraft Contributors`，`description` 改为陈述句表述。
 - 仓库按开源项目结构整理：补齐中英文 README、贡献指南、更新日志、文档目录、构建工作流与编辑器配置。

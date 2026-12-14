@@ -121,7 +121,7 @@ lettercraft/
 ├── gradlew / gradlew.bat / gradle/wrapper/
 ├── docs/                                  设计与验收文档
 └── src/main/
-    ├── java/com/lettercraft/
+    ├── java/io/github/ghfoxmy/lettercraft/
     │   ├── LettercraftMod.java            模组入口
     │   ├── common/                        界面几何常量、配置
     │   ├── registry/                      方块、物品、方块实体、菜单、创造分类注册

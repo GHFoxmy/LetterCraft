@@ -134,7 +134,7 @@ lettercraft/
 ├── gradlew / gradlew.bat / gradle/wrapper/
 ├── docs/                                  design and acceptance documents
 └── src/main/
-    ├── java/com/lettercraft/
+    ├── java/io/github/ghfoxmy/lettercraft/
     │   ├── LettercraftMod.java            mod entry point
     │   ├── common/                        layout constants and config
     │   ├── registry/                      blocks, items, block entities, menus, creative tab
