@@ -39,7 +39,7 @@ The word table is generated from vanilla data. The current release ships **1234 
   withdraws the most recently stored letter (LIFO); sneak + right-click stores every letter in your
   inventory.
 - **Recipe book** — a side panel on the composer, organised with vanilla-like categories
-  (Food, Brewing, Combat, Redstone, Tools, Materials, Blocks). Entries are highlighted when you own the
+  (Food, Potions, Combat, Redstone, Tools, Materials, Blocks). Entries are highlighted when you own the
   required letters, and clicking one lays the letters out automatically.
 - **Code-drawn GUI** — panels, slots, paper strips and arrows are drawn at runtime from a single set of
   layout constants. No GUI textures, so slots can never drift away from their artwork.
@@ -134,7 +134,7 @@ lettercraft/
 ├── gradlew / gradlew.bat / gradle/wrapper/
 ├── docs/                                  design and acceptance documents
 └── src/main/
-    ├── java/com/doubao/lettercraft/
+    ├── java/com/lettercraft/
     │   ├── LettercraftMod.java            mod entry point
     │   ├── common/                        layout constants and config
     │   ├── registry/                      blocks, items, block entities, menus, creative tab

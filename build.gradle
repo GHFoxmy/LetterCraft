@@ -62,11 +62,11 @@ jar {
 	manifest {
 		attributes([
 			'Specification-Title'    : 'lettercraft',
-			'Specification-Vendor'   : 'Doubao',
+			'Specification-Vendor'   : 'LetterCraft Contributors',
 			'Specification-Version'  : '1',
 			'Implementation-Title'   : project.name,
 			'Implementation-Version' : project.jar.archiveVersion,
-			'Implementation-Vendor'  : 'Doubao'
+			'Implementation-Vendor'  : 'LetterCraft Contributors'
 		])
 	}
 }
