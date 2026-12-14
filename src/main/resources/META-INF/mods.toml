@@ -1,10 +1,12 @@
 modLoader="javafml"
 loaderVersion="[47,)"
 license="MIT"
+displayURL="https://github.com/GHFoxmy/LetterCraft"
+issueTrackerURL="https://github.com/GHFoxmy/LetterCraft/issues"
 
 [[mods]]
 modId="lettercraft"
-version="0.2.0"
+version="0.2.1"
 displayName="字母工坊 LetterCraft"
 logoFile="icon.png"
 authors="LetterCraft Contributors"

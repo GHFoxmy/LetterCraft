@@ -3,6 +3,24 @@
 格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 `0.x.y` 非正式开发序列：
 `y` 为功能与修复，`x` 为里程碑。
 
+## [0.2.1] - 2026-12-14
+
+主题：发布准备
+
+首个公开版本发布后的工程修正，不涉及玩法与数据变化。
+
+### 修复
+
+- CI：`gradlew` 在 git 索引中缺少可执行位，导致 GitHub Actions 首次构建在 Linux 环境下
+  以 `Permission denied` 失败。索引权限改为 `100755`，工作流改用 `bash ./gradlew build` 调用。
+
+### 变更
+
+- `mods.toml` 增加 `displayURL` 与 `issueTrackerURL`，分别指向仓库主页与议题页。
+- README 中英双版本补充 CI 状态徽章、`Releases` 下载入口，以及 Linux/macOS 下 `gradlew`
+  可执行位的处理说明。
+- 版本徽章与产物文件名同步更新为 0.2.1。
+
 ## [0.2.0] - 2026-12-14
 
 主题：全量覆盖

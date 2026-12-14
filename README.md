@@ -6,12 +6,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
-![Version](https://img.shields.io/badge/version-0.2.0-blue)
+![Version](https://img.shields.io/badge/version-0.2.1-blue)
+[![build](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml/badge.svg)](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml)
 
 LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的官方英文名把它拆成一个个字母物品，
 **字母合成工作台**再把这些字母按顺序摆好、拼回原来的物品。顺序是判定条件之一，`ELPPA` 拼不出苹果。
 
 词表由脚本从原版数据生成，当前收录 **1234 条配方，覆盖 1254 个原版物品**（原版注册表共 1255 个，仅 `air` 未收录）。
+
+最新版本下载见 [Releases](https://github.com/GHFoxmy/LetterCraft/releases)。
 
 ## 目录
 
@@ -47,7 +50,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ## 安装
 
 1. 安装 Minecraft 1.20.1 与 Forge 47.1.x。
-2. 将 `lettercraft-0.2.0-forge-1.20.1.jar` 放入游戏目录的 `mods/` 文件夹。
+2. 将 `lettercraft-0.2.1.jar` 放入游戏目录的 `mods/` 文件夹。
 3. 启动游戏，在创造模式物品栏的「字母工坊」分类中可见全部物品。
 
 ## 快速上手
@@ -106,7 +109,9 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ./gradlew build
 ```
 
-产物位于 `build/libs/lettercraft-0.2.0.jar`，已重混淆至 SRG 名，可直接放入 `mods/`。
+产物位于 `build/libs/lettercraft-0.2.1.jar`，已重混淆至 SRG 名，可直接放入 `mods/`。
+
+Windows 上无需额外处理；Linux 与 macOS 若提示 `Permission denied`，改用 `bash ./gradlew build`，或先执行 `chmod +x gradlew`。
 
 ```bash
 ./gradlew runServer   # 启动开发服务器
