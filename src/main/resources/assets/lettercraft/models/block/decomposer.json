@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "lettercraft:block/decomposer_side",
+    "down": "lettercraft:block/decomposer_side",
+    "up": "lettercraft:block/decomposer_top",
+    "north": "lettercraft:block/decomposer_front",
+    "south": "lettercraft:block/decomposer_side",
+    "west": "lettercraft:block/decomposer_side",
+    "east": "lettercraft:block/decomposer_side"
+  }
+}

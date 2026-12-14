@@ -1,0 +1,177 @@
+# LetterCraft
+
+> Split any item into the letters of its English name, then spell them back into the item.
+> [简体中文](README.md) | English
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
+![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
+![Version](https://img.shields.io/badge/version-0.2.0-blue)
+
+LetterCraft is a Minecraft mod. The **Letter Decomposer** splits an item into individual letter items
+based on its official English name; the **Letter Composer** lets you arrange those letters back into the
+original item. The order matters: `ELPPA` can never produce an apple.
+
+The word table is generated from vanilla data. The current release ships **1234 recipes covering
+1254 vanilla items** (the registry holds 1255; only `air` is excluded).
+
+## Table of contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Word table and data](#word-table-and-data)
+- [Building from source](#building-from-source)
+- [Project layout](#project-layout)
+- [Self-check command](#self-check-command)
+- [Documentation](#documentation)
+- [License](#license)
+
+## Features
+
+- **Letter Decomposer** — insert an item and press *Decompose*. The whole stack is converted into the
+  letters of its English name in a single operation.
+- **Letter Composer** — place letters in spelling order and press *Combine*. Each press consumes one
+  letter per slot, and stacked slots allow repeated crafts.
+- **Letter Pouch** — stores up to 26 letter types with effectively unlimited capacity. Right-click
+  withdraws the most recently stored letter (LIFO); sneak + right-click stores every letter in your
+  inventory.
+- **Recipe book** — a side panel on the composer, organised with vanilla-like categories
+  (Food, Brewing, Combat, Redstone, Tools, Materials, Blocks). Entries are highlighted when you own the
+  required letters, and clicking one lays the letters out automatically.
+- **Code-drawn GUI** — panels, slots, paper strips and arrows are drawn at runtime from a single set of
+  layout constants. No GUI textures, so slots can never drift away from their artwork.
+- **Creative-only toggle** — creative/command-only items are included in the word table and can be
+  crafted, but a config option can forbid crafting them in survival.
+
+## Requirements
+
+| Component | Version |
+| --- | --- |
+| Minecraft | 1.20.1 |
+| Forge / NeoForge | 47.1.x (NeoForge 47.x compatible) |
+| Java | 17 |
+
+## Installation
+
+1. Install Minecraft 1.20.1 with Forge 47.1.x.
+2. Place `lettercraft-0.2.0-forge-1.20.1.jar` into the `mods/` directory.
+3. Launch the game. All items appear under the *LetterCraft* creative tab.
+
+## Getting started
+
+### Recipes
+
+| Item | Recipe | Ingredients |
+| --- | --- | --- |
+| Letter Decomposer | Planks above/below and beside the centre slot, book in the centre | 4 planks + 1 book |
+| Letter Composer | Planks in the corners and edge centres, paper on the inner edges, crafting table in the centre | 4 planks + 4 paper + 1 crafting table |
+| Letter Pouch | Leather ring of 8, string in the centre | 8 leather + 1 string |
+
+Planks use the `#minecraft:planks` tag, so any wood type works.
+
+### Gameplay loop
+
+1. Craft a Letter Decomposer, insert an item and press *Decompose*.
+   One apple yields 1 × A, 2 × P, 1 × L and 1 × E.
+2. Craft a Letter Composer, place the letters in the order `A P P L E` and press *Combine* to obtain an apple.
+3. For large amounts of letters, use the Letter Pouch; the composer and recipe book read pouch contents automatically.
+
+### Interface notes
+
+- The composer grid resizes with the longest word in the table: currently **34 slots** (12 + 12 + 10,
+  last row centred) on a 252 × 224 panel.
+- At most 12 slots per row, so the panel width is fixed and long words wrap onto the next row.
+- The recipe book sits to the right of the composer; when open, the whole screen shifts left to stay centred.
+- Hovering any covered item shows its official English name, letter count and category.
+
+## Configuration
+
+The config file is `config/lettercraft-common.toml`:
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `creativeCraftable` | boolean | `true` | Whether creative/command-only items (bedrock, spawn eggs, command blocks, …) may be crafted from letters. When `false`, entries stay visible in the table and recipe book but crafting is refused. |
+
+## Word table and data
+
+The table lives at `src/main/resources/assets/lettercraft/words.json` and is generated from the vanilla
+`en_us.json` plus the item registry — it is not a hand-written list.
+
+| Metric | Value |
+| --- | ---: |
+| Vanilla registry items | 1255 |
+| Covered items | 1254 |
+| Recipes | 1234 |
+| Creative-only entries | 103 |
+| Longest word | 34 letters |
+
+- Items that share one display name (15 music discs, 5 banner patterns) are merged into a single record via `aliases`.
+- Words are limited to 2–34 letters and keep only A–Z.
+
+## Building from source
+
+JDK 17 is required:
+
+```bash
+./gradlew build
+```
+
+The artifact is written to `build/libs/lettercraft-0.2.0.jar` and is already reobfuscated to SRG names.
+
+```bash
+./gradlew runServer   # start a development server
+./gradlew runClient   # start a development client
+```
+
+## Project layout
+
+```text
+lettercraft/
+├── build.gradle / settings.gradle / gradle.properties
+├── gradlew / gradlew.bat / gradle/wrapper/
+├── docs/                                  design and acceptance documents
+└── src/main/
+    ├── java/com/doubao/lettercraft/
+    │   ├── LettercraftMod.java            mod entry point
+    │   ├── common/                        layout constants and config
+    │   ├── registry/                      blocks, items, block entities, menus, creative tab
+    │   ├── block/  block/entity/          workstation blocks and container block entities
+    │   ├── menu/                          container menus for both workstations
+    │   ├── client/  client/screen/        client screens and the recipe book panel
+    │   ├── item/                          letter pouch item
+    │   └── util/                          word table, letter arithmetic, services, storage
+    └── resources/
+        ├── META-INF/mods.toml
+        ├── assets/lettercraft/            word table, language files, models, textures
+        └── data/lettercraft/              recipes, loot tables, advancements
+```
+
+## Self-check command
+
+Players with permission level 2 can run:
+
+```text
+/lettercraft check
+```
+
+The command walks the whole word table and verifies the chain *word → ordered letters → same item*, plus
+ordering checks, whole-stack decomposition, stacked crafting, alias handling, creative flags, grid
+capacity and pouch behaviour, then prints a summary.
+
+## Documentation
+
+| Document | Content |
+| --- | --- |
+| [docs/01-功能介绍.md](docs/01-功能介绍.md) | Gameplay and interface details (Chinese) |
+| [docs/02-文件清单.md](docs/02-文件清单.md) | Code structure, data format and build (Chinese) |
+| [docs/03-覆盖率盘点.md](docs/03-覆盖率盘点.md) | Word table coverage statistics (generated, Chinese) |
+| [docs/04-验收报告-0.2.0.md](docs/04-验收报告-0.2.0.md) | Build and self-check record for 0.2.0 (Chinese) |
+| [CHANGELOG.md](CHANGELOG.md) | Release history |
+
+## License
+
+Released under the [MIT License](LICENSE). Please read the [contributing guide](CONTRIBUTING.md)
+before submitting code.

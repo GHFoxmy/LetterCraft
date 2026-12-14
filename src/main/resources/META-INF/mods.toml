@@ -1,0 +1,29 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="lettercraft"
+version="0.2.0"
+displayName="字母工坊 LetterCraft"
+logoFile="icon.png"
+authors="LetterCraft Contributors"
+description='''
+把物品的英文名拆成字母，再用字母拼回物品。
+分解工作台：放入物品后执行「分解」，得到组成其英文名的字母。
+合成工作台：按顺序摆放字母后执行「合成」，还原为物品。
+'''
+
+[[dependencies.lettercraft]]
+    modId="forge"
+    mandatory=true
+    versionRange="[47,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.lettercraft]]
+    modId="minecraft"
+    mandatory=true
+    versionRange="[1.20.1,1.21)"
+    ordering="NONE"
+    side="BOTH"
