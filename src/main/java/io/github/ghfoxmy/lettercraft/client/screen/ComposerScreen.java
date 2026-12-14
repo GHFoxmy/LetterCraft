@@ -3,6 +3,7 @@ package io.github.ghfoxmy.lettercraft.client.screen;
 import io.github.ghfoxmy.lettercraft.common.GuiLayout;
 import io.github.ghfoxmy.lettercraft.menu.ComposerMenu;
 import io.github.ghfoxmy.lettercraft.util.LetterMath;
+import io.github.ghfoxmy.lettercraft.util.WordTable;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -116,14 +117,28 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 		}
 
 		Component line;
+		Component count;
 		int color;
 		ItemStack preview = this.menu.previewResult();
 		if (!preview.isEmpty()) {
 			line = Component.translatable("gui.lettercraft.spelling", spelled, preview.getHoverName());
 			color = 0x2E6B2E;
+			// 堆叠的字母可以连做多次，把次数直接写在纸条右侧
+			int crafts = this.menu.craftsAvailable();
+			count = crafts > 1
+				? Component.translatable("gui.lettercraft.crafts", crafts)
+				: Component.translatable("gui.lettercraft.letter_count", LetterMath.total(spelled));
 		} else {
-			line = Component.translatable("gui.lettercraft.not_a_word", spelled);
-			color = 0xA34A1E;
+			int candidates = WordTable.prefixCount(spelled);
+			if (candidates > 0) {
+				// 还在某个单词的半途：提示还有多少条可能的词条，避免以为拼错了
+				line = Component.translatable("gui.lettercraft.prefix_hint", spelled, candidates);
+				color = 0x8A5A00;
+			} else {
+				line = Component.translatable("gui.lettercraft.not_a_word", spelled);
+				color = 0xA34A1E;
+			}
+			count = Component.translatable("gui.lettercraft.letter_count", LetterMath.total(spelled));
 		}
 
 		// 长单词与物品名同时显示会超出纸条宽度：先退化为仅显示拼写，再退化为截断拼写。
@@ -135,7 +150,6 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 			line = Component.literal(this.font.plainSubstrByWidth(spelled, available - 6) + "…");
 		}
 
-		Component count = Component.translatable("gui.lettercraft.letter_count", LetterMath.total(spelled));
 		graphics.drawString(this.font, line, textX, textY, color, false);
 		if (this.font.width(line) + this.font.width(count) + 8 <= available) {
 			graphics.drawString(this.font, count, right - this.font.width(count), textY, 0x6A5A3A, false);
@@ -144,9 +158,14 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
+		boolean wasOpen = this.book.isOpen();
 		if (this.book.isOpen() && this.book.mouseClicked(mouseX, mouseY, this.bookX(), this.bookY(),
 				this.minecraft == null ? null : this.minecraft.player,
 				index -> sendButton(ComposerMenu.BOOK_BASE + index))) {
+			// 点到面板外侧会关书，此时按钮文案也要跟着从「收起书」变回「配方书」
+			if (wasOpen != this.book.isOpen()) {
+				this.rebuildWidgets();
+			}
 			return true;
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
@@ -165,11 +184,36 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-		if (keyCode == 256 && this.book.isOpen()) {
-			this.book.close();
-			this.rebuildWidgets();
-			return true;
+		if (this.book.isOpen()) {
+			// ESC：先清空搜索词，再关书，最后才交还给原版（关界面）
+			if (keyCode == 256) {
+				if (this.book.hasQuery()) {
+					this.book.clearQuery();
+					return true;
+				}
+				this.book.close();
+				this.rebuildWidgets();
+				return true;
+			}
+			// 回车：直接摆好结果里的第一条可合成配方
+			if (keyCode == 257 || keyCode == 335) {
+				return this.book.fillFirst(this.minecraft == null ? null : this.minecraft.player,
+					index -> sendButton(ComposerMenu.BOOK_BASE + index));
+			}
+			// 退格：删掉搜索词最后一个字符
+			if (keyCode == 259 && this.book.backspace()) {
+				return true;
+			}
 		}
 		return super.keyPressed(keyCode, scanCode, modifiers);
+	}
+
+	@Override
+	public boolean charTyped(char codePoint, int modifiers) {
+		// 配方书展开时，键盘输入全部进入搜索框，不再触发容器快捷键
+		if (this.book.isOpen() && this.book.appendQuery(codePoint)) {
+			return true;
+		}
+		return super.charTyped(codePoint, modifiers);
 	}
 }

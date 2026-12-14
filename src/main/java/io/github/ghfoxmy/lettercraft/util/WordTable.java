@@ -12,6 +12,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
@@ -237,5 +238,48 @@ public final class WordTable {
 			counts.merge(entry.categoryZh(), 1, Integer::sum);
 		}
 		return counts;
+	}
+
+	/**
+	 * 按片段搜索词条，返回全局下标。
+	 *
+	 * <p>查询同时匹配两条线：归一化后的单词片段（输入 {@code pork} 命中 {@code COOKEDPORKCHOP}），
+	 * 以及不区分大小写的英文名片段（输入 {@code pork chop} 同样命中）。空白查询返回空列表，
+	 * 由调用方回退到分类列表。</p>
+	 */
+	public static List<Integer> search(String query) {
+		load();
+		String raw = query == null ? "" : query.trim();
+		if (raw.isEmpty()) {
+			return List.of();
+		}
+		String wordPart = LetterMath.normalize(raw);
+		String namePart = raw.toLowerCase(Locale.ROOT);
+		List<Integer> result = new ArrayList<>();
+		for (int index = 0; index < ENTRIES.size(); index++) {
+			WordEntry entry = ENTRIES.get(index);
+			boolean wordHit = !wordPart.isEmpty() && entry.word().contains(wordPart);
+			boolean nameHit = entry.name().toLowerCase(Locale.ROOT).contains(namePart);
+			if (wordHit || nameHit) {
+				result.add(index);
+			}
+		}
+		return result;
+	}
+
+	/** 以该字母序列开头的词条数量，用于拼写过程中的候选提示。 */
+	public static int prefixCount(String prefix) {
+		load();
+		String part = LetterMath.normalize(prefix);
+		if (part.isEmpty()) {
+			return 0;
+		}
+		int count = 0;
+		for (WordEntry entry : ENTRIES) {
+			if (entry.word().startsWith(part)) {
+				count++;
+			}
+		}
+		return count;
 	}
 }

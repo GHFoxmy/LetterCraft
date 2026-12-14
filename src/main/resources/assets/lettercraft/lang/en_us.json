@@ -75,5 +75,10 @@
   "gui.lettercraft.book_tab": "%s · %s recipes",
   "tooltip.lettercraft.creative": "Creative only: not obtainable in survival",
   "message.lettercraft.creative_blocked": "Creative-only items are disabled in the config",
-  "gui.lettercraft.book_creative_blocked": "Disabled by config (creative-only item)"
+  "gui.lettercraft.book_creative_blocked": "Disabled by config (creative-only item)",
+  "gui.lettercraft.search_hint": "Search by name or word",
+  "gui.lettercraft.search_title": "Results",
+  "gui.lettercraft.search_empty": "No matching recipe",
+  "gui.lettercraft.book_empty": "No recipe in this category",
+  "gui.lettercraft.prefix_hint": "Spelling: %1$s · %2$s left"
 }

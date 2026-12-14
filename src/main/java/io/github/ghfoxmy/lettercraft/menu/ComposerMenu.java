@@ -87,6 +87,11 @@ public class ComposerMenu extends BaseMenu {
 		return ComposeService.preview(this.container, INPUT_SLOTS);
 	}
 
+	/** 当前摆盘还能合成几次，取各格堆叠数的最小值，供界面显示。 */
+	public int craftsAvailable() {
+		return ComposeService.craftsAvailable(this.container, INPUT_SLOTS);
+	}
+
 	@Override
 	public boolean clickMenuButton(Player player, int id) {
 		if (id == BUTTON_COMBINE) {

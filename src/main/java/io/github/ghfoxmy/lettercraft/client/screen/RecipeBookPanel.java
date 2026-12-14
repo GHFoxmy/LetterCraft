@@ -32,23 +32,35 @@ public final class RecipeBookPanel {
 	private static final int PITCH = 26;
 	private static final int CELL = 20;
 	private static final int PAD_LEFT = 6;
-	private static final int GRID_TOP = 18;
+
+	/** 搜索框：位于标题行与格子区之间。 */
+	private static final int FIELD_X = 6;
+	private static final int FIELD_Y = 15;
+	private static final int FIELD_H = 13;
+
+	/** 格子区顶边，让出标题行与搜索框。 */
+	private static final int GRID_TOP = 32;
 	private static final int TAB_WIDTH = 14;
 	private static final int TAB_HEIGHT = 13;
 
 	private static final int BG = 0xFFF2E6C8;
 	private static final int BORDER = 0xFF7A6238;
 	private static final int INK = 0xFF5A4A2E;
+	private static final int FIELD_BG = 0xFFFFFBEF;
+	private static final int FIELD_LINE = 0xFFCDBB96;
 	private static final int TAB_ON = 0xFFE3D3AF;
 	private static final int TAB_OFF = 0xFF8E8E8E;
 	private static final int CRAFTABLE = 0xFF3E7A3E;
 	private static final int DIM = 0xA0F2E6C8;
 	/** 创造专属条目的角标颜色。 */
 	private static final int CREATIVE_DOT = 0xFFB04FD8;
+	/** 搜索框可输入的最大字符数。 */
+	private static final int QUERY_LIMIT = 24;
 
 	private boolean open;
 	private int tab;
 	private int page;
+	private String query = "";
 
 	public boolean isOpen() {
 		return this.open;
@@ -61,6 +73,43 @@ public final class RecipeBookPanel {
 
 	public void close() {
 		this.open = false;
+	}
+
+	/** 当前搜索词，空白表示按分类浏览。 */
+	public String query() {
+		return this.query;
+	}
+
+	public boolean hasQuery() {
+		return !this.query.isBlank();
+	}
+
+	/** 追加一个可见字符；超出长度上限或不可打印时忽略。 */
+	public boolean appendQuery(char c) {
+		if (!Character.isLetterOrDigit(c) && c != ' ' && c != '-' && c != '_') {
+			return false;
+		}
+		if (this.query.length() >= QUERY_LIMIT) {
+			return true;
+		}
+		this.query += Character.toUpperCase(c);
+		this.page = 0;
+		return true;
+	}
+
+	/** 删除最后一个字符；已经为空时返回 false，让调用方决定是否关闭面板。 */
+	public boolean backspace() {
+		if (this.query.isEmpty()) {
+			return false;
+		}
+		this.query = this.query.substring(0, this.query.length() - 1);
+		this.page = 0;
+		return true;
+	}
+
+	public void clearQuery() {
+		this.query = "";
+		this.page = 0;
 	}
 
 	private static List<String> categories() {
@@ -76,6 +125,9 @@ public final class RecipeBookPanel {
 	}
 
 	private List<Integer> currentIndexes() {
+		if (this.hasQuery()) {
+			return WordTable.search(this.query);
+		}
 		List<String> categories = categories();
 		if (this.tab >= categories.size()) {
 			this.tab = 0;
@@ -132,11 +184,32 @@ public final class RecipeBookPanel {
 		graphics.fill(0, 0, WIDTH, HEIGHT, BG);
 		graphics.fill(0, 0, WIDTH, 1, 0xFFCBB68C);
 
-		// 标题：分类名 + 页码
-		String title = categories.isEmpty() ? "" : WordTable.categoryLabel(categories.get(this.tab));
+		// 标题：分类名（搜索时为结果条数） + 页码
+		String title = this.hasQuery()
+			? Component.translatable("gui.lettercraft.search_title").getString()
+			: (categories.isEmpty() ? "" : WordTable.categoryLabel(categories.get(this.tab)));
 		graphics.drawString(font, title, PAD_LEFT, 5, INK, false);
 		String pageText = (this.page + 1) + "/" + pages;
 		graphics.drawString(font, pageText, WIDTH - 4 - font.width(pageText), 5, INK, false);
+
+		// 搜索框：始终可输入，空白时显示占位提示
+		graphics.fill(FIELD_X, FIELD_Y, WIDTH - FIELD_X, FIELD_Y + FIELD_H, FIELD_BG);
+		border(graphics, FIELD_X, FIELD_Y, WIDTH - FIELD_X * 2, FIELD_H, FIELD_LINE);
+		String fieldText = this.query;
+		int fieldColor = INK;
+		if (fieldText.isEmpty()) {
+			fieldText = Component.translatable("gui.lettercraft.search_hint").getString();
+			fieldColor = 0xFFA08A62;
+		}
+		int fieldInner = WIDTH - FIELD_X * 2 - 8;
+		while (!fieldText.isEmpty() && font.width(fieldText) > fieldInner) {
+			fieldText = fieldText.substring(1);
+		}
+		graphics.drawString(font, fieldText, FIELD_X + 3, FIELD_Y + 3, fieldColor, false);
+		if (this.hasQuery()) {
+			int caretX = FIELD_X + 3 + font.width(fieldText) + 1;
+			graphics.fill(caretX, FIELD_Y + 3, caretX + 1, FIELD_Y + FIELD_H - 3, INK);
+		}
 
 		int rows = rows();
 		int perPage = COLS * rows;
@@ -177,6 +250,15 @@ public final class RecipeBookPanel {
 			if (inside && craftable) {
 				border(graphics, x, y, CELL, CELL, 0xFFFFFFFF);
 			}
+		}
+
+		// 空列表提示：搜索无结果或分类为空时给出明确反馈，而不是留一片格子
+		if (indexes.isEmpty()) {
+			String empty = this.hasQuery()
+				? Component.translatable("gui.lettercraft.search_empty").getString()
+				: Component.translatable("gui.lettercraft.book_empty").getString();
+			graphics.drawString(font, empty, (WIDTH - font.width(empty)) / 2,
+				GRID_TOP + rows() * PITCH / 2, 0xFF9A8560, false);
 		}
 
 		// 底部翻页
@@ -255,6 +337,11 @@ public final class RecipeBookPanel {
 		List<Integer> indexes = currentIndexes();
 		int[] owned = player == null ? new int[LetterMath.LETTER_COUNT] : ComposeService.countLetters(player);
 
+		// 搜索框照常吃掉点击，避免误触到框后的格子
+		if (pointIn(x, y, FIELD_X, FIELD_Y, WIDTH - FIELD_X * 2, FIELD_H)) {
+			return true;
+		}
+
 		// 底部左右箭头
 		if (y >= HEIGHT - 15) {
 			if (x < WIDTH / 2) {
@@ -277,13 +364,27 @@ public final class RecipeBookPanel {
 			if (position >= indexes.size()) {
 				return true;
 			}
-			WordEntry entry = WordTable.recipeAt(indexes.get(position));
-			if (entry != null && craftable(entry, owned)) {
-				onClick.accept(indexes.get(position));
-			}
+			// 字母不足时也发送请求：服务端会回一条说明缺哪些字母，比点了没反应更好懂
+			onClick.accept(indexes.get(position));
 			return true;
 		}
 		return true;
+	}
+
+	/** 回车快捷摆盘：在结果中找第一条当前可合成的词条，交给 {@code onClick}。 */
+	public boolean fillFirst(Player player, IntConsumer onClick) {
+		if (!this.open) {
+			return false;
+		}
+		int[] owned = player == null ? new int[LetterMath.LETTER_COUNT] : ComposeService.countLetters(player);
+		for (int index : currentIndexes()) {
+			WordEntry entry = WordTable.recipeAt(index);
+			if (entry != null && craftable(entry, owned)) {
+				onClick.accept(index);
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private int tabAt(double x, double y) {

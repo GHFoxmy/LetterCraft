@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
-![Version](https://img.shields.io/badge/version-0.2.1-blue)
+![Version](https://img.shields.io/badge/version-0.3.0-blue)
 [![build](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml/badge.svg)](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml)
 
 LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的官方英文名把它拆成一个个字母物品，
@@ -33,9 +33,9 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ## 功能特性
 
 - **字母分解工作台**：放入物品后点击「分解」，整组物品按官方英文名拆成对应数量的字母。
-- **字母合成工作台**：按单词顺序摆放字母后点击「合成」，每点击一次消耗每格 1 个字母，支持整组堆叠连续合成。
+- **字母合成工作台**：按单词顺序摆放字母后点击「合成」，每点击一次消耗每格 1 个字母，支持整组堆叠连续合成；纸条实时显示拼写结果、候选条数与可合成次数。
 - **字母储存袋**：26 种字母各自计数，容量视为无限；右键取出最近存入的字母（后进先出），潜行右键收纳背包内全部字母。
-- **配方书**：合成台右侧的独立面板，按原版分类（食物/药品/战斗/红石/工具/材料/方块）分页展示词表，字母充足时高亮，点击可自动摆盘。
+- **配方书**：合成台右侧的独立面板，按原版分类（食物/药品/战斗/红石/工具/材料/方块）分页展示词表，字母充足时高亮，点击可自动摆盘。面板顶部带搜索框，输入物品名或单词片段即可跨分类查找，回车直接摆好第一条可合成的配方。
 - **界面完全由代码绘制**：面板、槽位、纸条、箭头均按统一几何常量实时绘制，不使用 GUI 贴图，避免贴图与槽位错位。
 - **创造专属物品开关**：创造/命令专属物品同样可以分解与合成，可通过配置禁止其在生存模式中合成。
 

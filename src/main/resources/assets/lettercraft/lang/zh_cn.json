@@ -75,5 +75,10 @@
   "gui.lettercraft.book_tab": "%s · %s 条",
   "tooltip.lettercraft.creative": "创造专属：生存里不自然出现",
   "message.lettercraft.creative_blocked": "创造专属物品已在配置里禁止合成",
-  "gui.lettercraft.book_creative_blocked": "配置已禁止合成创造专属物品"
+  "gui.lettercraft.book_creative_blocked": "配置已禁止合成创造专属物品",
+  "gui.lettercraft.search_hint": "输入物品名或单词搜索",
+  "gui.lettercraft.search_title": "搜索结果",
+  "gui.lettercraft.search_empty": "没有匹配的配方",
+  "gui.lettercraft.book_empty": "这个分类没有配方",
+  "gui.lettercraft.prefix_hint": "拼写：%1$s · 还有 %2$s 条"
 }
