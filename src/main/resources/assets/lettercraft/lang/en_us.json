@@ -80,5 +80,14 @@
   "gui.lettercraft.search_title": "Results",
   "gui.lettercraft.search_empty": "No matching recipe",
   "gui.lettercraft.book_empty": "No recipe in this category",
-  "gui.lettercraft.prefix_hint": "Spelling: %1$s · %2$s left"
+  "gui.lettercraft.prefix_hint": "Spelling: %1$s · %2$s left",
+  "gui.lettercraft.combine_tip": "Click to craft once · hold Shift to craft all",
+  "gui.lettercraft.only_craftable": "Craftable only",
+  "gui.lettercraft.only_craftable_on": "On: only recipes your letters can make",
+  "gui.lettercraft.only_craftable_off": "Off: show every recipe",
+  "gui.lettercraft.craftable_empty": "Your letters cannot make anything here yet",
+  "gui.lettercraft.book_click_more": "Click again: add one more batch",
+  "message.lettercraft.combined_many": "Crafted: %1$s ×%2$s",
+  "message.lettercraft.filled_more": "Laid out: %1$s ×%2$s",
+  "message.lettercraft.grid_full": "The letter grid is full (%s batches), craft or clear it first"
 }

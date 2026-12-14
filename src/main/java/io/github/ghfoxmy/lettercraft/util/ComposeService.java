@@ -16,11 +16,15 @@ import net.minecraft.world.item.ItemStack;
 /**
  * 合成逻辑：把按顺序摆放的字母还原为物品。
  *
- * <p>字母槽允许堆叠，每次合成消耗每格 1 个字母，因此堆叠数量决定可连续合成的次数。</p>
+ * <p>字母槽允许堆叠，每合成一次消耗每格 1 个字母，因此堆叠数量决定可连续合成的次数；
+ * 界面上的「合成」按钮走单次合成，按住 Shift 时一次合成到上限。</p>
  */
 public final class ComposeService {
 
 	private static final int MIN_WORD_LENGTH = 2;
+
+	/** 单个字母槽的堆叠上限，同时也是同一条配方一次能摆的份数上限。 */
+	private static final int MAX_BATCHES = 64;
 
 	private ComposeService() {
 	}
@@ -57,11 +61,45 @@ public final class ComposeService {
 	}
 
 	/**
+	 * 一次合成到上限时可产出的份数：取字母槽可支持次数与成果槽剩余容量的较小值。
+	 *
+	 * <p>拼写无匹配、成果槽被别的物品占用或已满时返回 0。</p>
+	 */
+	public static int craftTimes(Container container, int inputSlots, int outputSlot) {
+		Item matched = matchedItem(LetterMath.sequence(container, inputSlots));
+		if (matched == null) {
+			return 0;
+		}
+		ItemStack result = new ItemStack(matched);
+		ItemStack output = container.getItem(outputSlot);
+		if (!output.isEmpty()
+			&& (!ItemStack.isSameItemSameTags(output, result) || output.getCount() >= output.getMaxStackSize())) {
+			return 0;
+		}
+		int capacity = output.isEmpty()
+			? result.getMaxStackSize()
+			: output.getMaxStackSize() - output.getCount();
+		return Math.min(craftsAvailable(container, inputSlots), capacity);
+	}
+
+	/**
 	 * 执行一次合成：校验拼写顺序、消耗每格 1 个字母并将产物放入成果槽。
 	 *
 	 * @return 是否合成成功
 	 */
 	public static boolean craft(Container container, int inputSlots, int outputSlot, Player player) {
+		return craft(container, inputSlots, outputSlot, player, 1);
+	}
+
+	/**
+	 * 连续合成若干次。
+	 *
+	 * <p>实际次数取三者最小值：请求次数、字母槽可支持次数、成果槽剩余容量。
+	 * 次数大于 1 时只播放一次音效并合并成一条提示，避免刷屏。</p>
+	 *
+	 * @return 是否至少合成出一次
+	 */
+	public static boolean craft(Container container, int inputSlots, int outputSlot, Player player, int wanted) {
 		String letters = LetterMath.sequence(container, inputSlots);
 		if (letters == null || letters.length() < MIN_WORD_LENGTH) {
 			player.displayClientMessage(Component.translatable("message.lettercraft.no_letters"), true);
@@ -87,22 +125,31 @@ public final class ComposeService {
 			return false;
 		}
 
-		for (int i = 0; i < inputSlots; i++) {
-			if (!container.getItem(i).isEmpty()) {
-				container.removeItem(i, 1);
+		int times = Math.min(Math.max(1, wanted), craftTimes(container, inputSlots, outputSlot));
+		if (times <= 0) {
+			player.displayClientMessage(Component.translatable("message.lettercraft.output_blocked"), true);
+			return false;
+		}
+
+		for (int round = 0; round < times; round++) {
+			for (int i = 0; i < inputSlots; i++) {
+				if (!container.getItem(i).isEmpty()) {
+					container.removeItem(i, 1);
+				}
 			}
 		}
 		if (output.isEmpty()) {
-			container.setItem(outputSlot, result);
+			container.setItem(outputSlot, new ItemStack(matched, times));
 		} else {
-			output.grow(1);
+			output.grow(times);
 			container.setChanged();
 		}
 
 		player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
 			SoundSource.PLAYERS, 0.35F, 1.6F);
-		player.displayClientMessage(
-			Component.translatable("message.lettercraft.combined", result.getHoverName()), true);
+		player.displayClientMessage(times > 1
+			? Component.translatable("message.lettercraft.combined_many", result.getHoverName(), times)
+			: Component.translatable("message.lettercraft.combined", result.getHoverName()), true);
 		return true;
 	}
 
@@ -135,26 +182,47 @@ public final class ComposeService {
 	}
 
 	/**
-	 * 依据配方书条目自动摆盘：按顺序从背包与储存袋取出一份字母填入槽位。
-	 *
-	 * <p>字母槽非空或字母不足时不做任何改动，仅提示原因。</p>
+	 * 依据配方书条目自动摆盘一份。
 	 *
 	 * @return 是否摆放成功
 	 */
 	public static boolean fillFromRecipe(Container container, int inputSlots, WordEntry entry, Player player) {
-		for (int i = 0; i < inputSlots; i++) {
-			if (!container.getItem(i).isEmpty()) {
+		return fillFromRecipe(container, inputSlots, entry, player, false);
+	}
+
+	/**
+	 * 依据配方书条目摆盘。
+	 *
+	 * <p>字母槽为空时按配方摆好一份；{@code stackMore} 为真且槽内已经是同一条配方时，
+	 * 把每一格各加一份，连续点击即可一次合成多份。字母不足时不做任何改动，只提示缺口。</p>
+	 *
+	 * @return 是否改动过槽位
+	 */
+	public static boolean fillFromRecipe(Container container, int inputSlots, WordEntry entry, Player player,
+			boolean stackMore) {
+		String current = sequence(container, inputSlots);
+		int batches = 0;
+		if (!current.isEmpty()) {
+			if (!stackMore || !current.equals(entry.word())) {
 				player.displayClientMessage(Component.translatable("message.lettercraft.grid_not_empty"), true);
+				return false;
+			}
+			batches = craftsAvailable(container, inputSlots);
+			if (batches >= MAX_BATCHES) {
+				player.displayClientMessage(
+					Component.translatable("message.lettercraft.grid_full", MAX_BATCHES), true);
 				return false;
 			}
 		}
 
-		int[] required = LetterMath.counts(entry.word());
+		int target = batches + 1;
+		int[] need = LetterMath.counts(entry.word());
 		int[] owned = countLetters(player);
 		List<String> missing = new ArrayList<>();
-		for (int i = 0; i < required.length; i++) {
-			if (owned[i] < required[i]) {
-				missing.add(LetterMath.letterOf(i) + "×" + (required[i] - owned[i]));
+		for (int i = 0; i < need.length; i++) {
+			int required = need[i] * (target - batches);
+			if (owned[i] < required) {
+				missing.add(LetterMath.letterOf(i) + "×" + (required - owned[i]));
 			}
 		}
 		if (!missing.isEmpty()) {
@@ -164,14 +232,30 @@ public final class ComposeService {
 		}
 
 		int[] indexes = LetterMath.letterIndexes(entry.word());
-		for (int i = 0; i < indexes.length; i++) {
-			consumeOne(player, indexes[i]);
-			container.setItem(i, new ItemStack(ModItems.letter(indexes[i]), 1));
+		if (batches == 0) {
+			for (int i = 0; i < indexes.length; i++) {
+				consumeOne(player, indexes[i]);
+				container.setItem(i, new ItemStack(ModItems.letter(indexes[i]), 1));
+			}
+		} else {
+			// 同一字母可能出现多次（如 APPLE 的两个 P）：逐格各自补一份
+			for (int i = 0; i < indexes.length; i++) {
+				consumeOne(player, indexes[i]);
+				ItemStack stack = container.getItem(i);
+				if (stack.isEmpty()) {
+					container.setItem(i, new ItemStack(ModItems.letter(indexes[i]), target));
+				} else {
+					stack.setCount(target);
+					container.setChanged();
+				}
+			}
 		}
+
 		player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN,
 			SoundSource.PLAYERS, 0.6F, 1.0F);
-		player.displayClientMessage(
-			Component.translatable("message.lettercraft.filled", entry.name()), true);
+		player.displayClientMessage(target > 1
+			? Component.translatable("message.lettercraft.filled_more", entry.name(), target)
+			: Component.translatable("message.lettercraft.filled", entry.name()), true);
 		return true;
 	}
 

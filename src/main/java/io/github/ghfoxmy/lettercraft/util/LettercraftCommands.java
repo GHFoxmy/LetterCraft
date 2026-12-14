@@ -137,7 +137,7 @@ public final class LettercraftCommands {
 		}
 	}
 
-	/** 验证堆叠字母的可合成次数。 */
+	/** 验证堆叠字母的可合成次数，以及「一次合成到上限」的次数上限。 */
 	private static void checkStackedCraft(Report report, Context context) {
 		SimpleContainer demo = new SimpleContainer(ComposerBlockEntity.SLOTS);
 		int[] letters = LetterMath.letterIndexes(CHECK_TARGET);
@@ -147,6 +147,23 @@ public final class LettercraftCommands {
 		context.crafts = ComposeService.craftsAvailable(demo, ComposerBlockEntity.INPUT_SLOTS);
 		if (context.crafts != STACK_SIZE) {
 			report.failed("堆叠合成次数错误：应为 " + STACK_SIZE + " 次，实际 " + context.crafts + " 次");
+		}
+		int times = ComposeService.craftTimes(demo, ComposerBlockEntity.INPUT_SLOTS,
+			ComposerBlockEntity.OUTPUT_SLOT);
+		if (times != STACK_SIZE) {
+			report.failed("一次合成到上限的次数错误：应为 " + STACK_SIZE + "，实际 " + times);
+		}
+		// 成果槽剩余容量小于字母次数时，应按容量收敛
+		demo.setItem(ComposerBlockEntity.OUTPUT_SLOT, new ItemStack(Items.APPLE, 63));
+		int capped = ComposeService.craftTimes(demo, ComposerBlockEntity.INPUT_SLOTS,
+			ComposerBlockEntity.OUTPUT_SLOT);
+		if (capped != 1) {
+			report.failed("成果槽容量未参与次数计算：应为 1，实际 " + capped);
+		}
+		demo.setItem(ComposerBlockEntity.OUTPUT_SLOT, new ItemStack(Items.STONE, 1));
+		if (ComposeService.craftTimes(demo, ComposerBlockEntity.INPUT_SLOTS,
+				ComposerBlockEntity.OUTPUT_SLOT) != 0) {
+			report.failed("成果槽被其他物品占用时仍可合成");
 		}
 	}
 

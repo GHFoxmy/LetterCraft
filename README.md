@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
-![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Version](https://img.shields.io/badge/version-0.4.0-blue)
 [![build](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml/badge.svg)](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml)
 
 LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的官方英文名把它拆成一个个字母物品，
@@ -33,9 +33,9 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ## 功能特性
 
 - **字母分解工作台**：放入物品后点击「分解」，整组物品按官方英文名拆成对应数量的字母。
-- **字母合成工作台**：按单词顺序摆放字母后点击「合成」，每点击一次消耗每格 1 个字母，支持整组堆叠连续合成；纸条实时显示拼写结果、候选条数与可合成次数。
+- **字母合成工作台**：按单词顺序摆放字母后点击「合成」，每点击一次消耗每格 1 个字母；按住 `Shift` 点击则一次合成到上限（受字母槽次数与成果槽容量限制）。纸条实时显示拼写结果、候选条数与可合成次数。
 - **字母储存袋**：26 种字母各自计数，容量视为无限；右键取出最近存入的字母（后进先出），潜行右键收纳背包内全部字母。
-- **配方书**：合成台右侧的独立面板，按原版分类（食物/药品/战斗/红石/工具/材料/方块）分页展示词表，字母充足时高亮，点击可自动摆盘。面板顶部带搜索框，输入物品名或单词片段即可跨分类查找，回车直接摆好第一条可合成的配方。
+- **配方书**：合成台右侧的独立面板，按原版分类（食物/药品/战斗/红石/工具/材料/方块）分页展示词表，字母充足时高亮，点击可自动摆盘；同一条目再次点击会在每格各加一份，一次合成多份。面板顶部带搜索框（支持光标、选中与复制粘贴），输入物品名或单词片段即可跨分类查找；搜索框右侧的「只显示可合成」开关可把列表收窄到当前字母够用的条目，回车直接摆好第一条可合成的配方。
 - **界面完全由代码绘制**：面板、槽位、纸条、箭头均按统一几何常量实时绘制，不使用 GUI 贴图，避免贴图与槽位错位。
 - **创造专属物品开关**：创造/命令专属物品同样可以分解与合成，可通过配置禁止其在生存模式中合成。
 
@@ -50,7 +50,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ## 安装
 
 1. 安装 Minecraft 1.20.1 与 Forge 47.1.x。
-2. 将 `lettercraft-0.2.1.jar` 放入游戏目录的 `mods/` 文件夹。
+2. 将 `lettercraft-0.4.0.jar` 放入游戏目录的 `mods/` 文件夹。
 3. 启动游戏，在创造模式物品栏的「字母工坊」分类中可见全部物品。
 
 ## 快速上手
@@ -76,6 +76,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 - 合成台字母格数量随词表中最长单词变化，当前为 **34 格**（12 + 12 + 10，末行居中），面板尺寸 252 × 224。
 - 每行最多 12 格，宽度因此固定，超长单词自动换行。
 - 配方书位于合成台右侧，展开时界面整体左移以保持居中。
+- 配方书搜索框右侧的开关只影响列表显示，不改变配方本身；关闭后恢复显示全部条目。
 - 悬停任意已收录物品，提示框会显示其官方英文名、字母数与分类。
 
 ## 配置
@@ -109,7 +110,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ./gradlew build
 ```
 
-产物位于 `build/libs/lettercraft-0.2.1.jar`，已重混淆至 SRG 名，可直接放入 `mods/`。
+产物位于 `build/libs/lettercraft-0.4.0.jar`，已重混淆至 SRG 名，可直接放入 `mods/`。
 
 Windows 上无需额外处理；Linux 与 macOS 若提示 `Permission denied`，改用 `bash ./gradlew build`，或先执行 `chmod +x gradlew`。
 

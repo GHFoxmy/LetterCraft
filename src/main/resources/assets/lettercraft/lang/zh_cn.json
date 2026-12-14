@@ -80,5 +80,14 @@
   "gui.lettercraft.search_title": "搜索结果",
   "gui.lettercraft.search_empty": "没有匹配的配方",
   "gui.lettercraft.book_empty": "这个分类没有配方",
-  "gui.lettercraft.prefix_hint": "拼写：%1$s · 还有 %2$s 条"
+  "gui.lettercraft.prefix_hint": "拼写：%1$s · 还有 %2$s 条",
+  "gui.lettercraft.combine_tip": "点击合成一次 · 按住 Shift 一次合成全部",
+  "gui.lettercraft.only_craftable": "只显示可合成",
+  "gui.lettercraft.only_craftable_on": "已开启：只列出当前字母够用的配方",
+  "gui.lettercraft.only_craftable_off": "已关闭：显示全部配方",
+  "gui.lettercraft.craftable_empty": "当前字母还不够合成任何条目",
+  "gui.lettercraft.book_click_more": "再次点击：再多摆一份",
+  "message.lettercraft.combined_many": "合成成功：%1$s ×%2$s",
+  "message.lettercraft.filled_more": "已按配方摆好：%1$s ×%2$s",
+  "message.lettercraft.grid_full": "字母格已摆满 %s 份，先合成或清空"
 }

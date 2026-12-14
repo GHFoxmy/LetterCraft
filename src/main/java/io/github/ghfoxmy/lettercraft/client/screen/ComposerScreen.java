@@ -6,6 +6,8 @@ import io.github.ghfoxmy.lettercraft.util.LetterMath;
 import io.github.ghfoxmy.lettercraft.util.WordTable;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -14,11 +16,15 @@ import net.minecraft.world.item.ItemStack;
 /**
  * 字母合成工作台界面：顶部为单词纸条，中部为字母格与操作按钮，底部为玩家背包。
  *
- * <p>配方书固定在界面右侧，由「配方书」按钮控制显隐，不遮挡字母格。</p>
+ * <p>配方书固定在界面右侧，由「配方书」按钮控制显隐，不遮挡字母格。配方书的搜索框使用
+ * 输入框组件，支持光标移动、选中与复制粘贴；「合成」按钮在按住 Shift 时一次合成到上限。</p>
  */
 public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 
 	private final RecipeBookPanel book = new RecipeBookPanel();
+
+	/** 配方书搜索框；面板收起时为 {@code null}。 */
+	private EditBox searchField;
 
 	public ComposerScreen(ComposerMenu menu, Inventory playerInventory, Component title) {
 		super(menu, playerInventory, title);
@@ -36,10 +42,13 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 		this.topPos = Math.max(2, (this.height - this.imageHeight) / 2);
 
 		this.addRenderableWidget(Button.builder(Component.translatable("gui.lettercraft.combine"),
-				button -> sendButton(ComposerMenu.BUTTON_COMBINE))
+				button -> sendButton(hasShiftDown()
+					? ComposerMenu.BUTTON_COMBINE_ALL
+					: ComposerMenu.BUTTON_COMBINE))
 			.bounds(this.leftPos + GuiLayout.Composer.BUTTON_COMBINE_X,
 				this.topPos + GuiLayout.Composer.BUTTON_Y,
 				GuiLayout.Composer.BUTTON_WIDTH, GuiLayout.Composer.BUTTON_HEIGHT)
+			.tooltip(Tooltip.create(Component.translatable("gui.lettercraft.combine_tip")))
 			.build());
 
 		this.addRenderableWidget(Button.builder(Component.translatable("gui.lettercraft.clear"),
@@ -61,6 +70,28 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 				this.topPos + GuiLayout.Composer.BUTTON_Y,
 				GuiLayout.Composer.BUTTON_WIDTH, GuiLayout.Composer.BUTTON_HEIGHT)
 			.build());
+
+		this.searchField = this.book.isOpen() ? this.createSearchField() : null;
+	}
+
+	/** 在配方书搜索框的位置创建输入框组件，并把它接到面板的查询状态上。 */
+	private EditBox createSearchField() {
+		EditBox field = new EditBox(this.font,
+			this.bookX() + RecipeBookPanel.FIELD_X + 3,
+			this.bookY() + RecipeBookPanel.FIELD_Y + 3,
+			RecipeBookPanel.FIELD_W - 6, 9,
+			Component.translatable("gui.lettercraft.search_hint"));
+		field.setBordered(false);
+		field.setMaxLength(RecipeBookPanel.QUERY_LIMIT);
+		field.setTextColor(0xFF5A4A2E);
+		field.setFilter(text -> text.length() <= RecipeBookPanel.QUERY_LIMIT
+			&& text.chars().allMatch(c -> RecipeBookPanel.isSearchChar((char) c)));
+		field.setValue(this.book.query());
+		field.setResponder(this.book::setQuery);
+		field.setFocused(true);
+		// 只登记为子组件，不参与通用渲染：面板纸面先画，输入框后画，避免被纸面盖住。
+		this.addWidget(field);
+		return field;
 	}
 
 	private void sendButton(int id) {
@@ -82,8 +113,15 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 		super.render(graphics, mouseX, mouseY, partialTick);
 		// 配方书位于面板外侧，最后绘制，不会遮挡字母格。
 		if (this.book.isOpen()) {
+			if (this.searchField != null) {
+				this.book.setFieldFocused(this.searchField.isFocused());
+				this.searchField.tick();
+			}
 			this.book.render(graphics, this.font, this.bookX(), this.bookY(), mouseX, mouseY,
 				this.minecraft == null ? null : this.minecraft.player);
+			if (this.searchField != null) {
+				this.searchField.render(graphics, mouseX, mouseY, partialTick);
+			}
 		}
 	}
 
@@ -159,14 +197,27 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
 		boolean wasOpen = this.book.isOpen();
-		if (this.book.isOpen() && this.book.mouseClicked(mouseX, mouseY, this.bookX(), this.bookY(),
-				this.minecraft == null ? null : this.minecraft.player,
-				index -> sendButton(ComposerMenu.BOOK_BASE + index))) {
-			// 点到面板外侧会关书，此时按钮文案也要跟着从「收起书」变回「配方书」
-			if (wasOpen != this.book.isOpen()) {
-				this.rebuildWidgets();
+		if (this.book.isOpen()) {
+			// 搜索框优先：点它只移动光标，不触发后面的格子和翻页
+			if (this.searchField != null && this.searchField.mouseClicked(mouseX, mouseY, button)) {
+				return true;
 			}
-			return true;
+			if (this.searchField != null) {
+				this.searchField.setFocused(false);
+			}
+			if (this.book.mouseClicked(mouseX, mouseY, this.bookX(), this.bookY(),
+					this.minecraft == null ? null : this.minecraft.player,
+					index -> sendButton(ComposerMenu.BOOK_BASE + index))) {
+				// 点完配方继续能打字：焦点交还搜索框
+				if (this.searchField != null && this.book.isOpen()) {
+					this.searchField.setFocused(true);
+				}
+				// 点到面板外侧会关书，此时按钮文案也要跟着从「收起书」变回「配方书」
+				if (wasOpen != this.book.isOpen()) {
+					this.rebuildWidgets();
+				}
+				return true;
+			}
 		}
 		return super.mouseClicked(mouseX, mouseY, button);
 	}
@@ -176,7 +227,7 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 		if (this.book.isOpen()
 			&& mouseX >= this.bookX() && mouseX < this.bookX() + RecipeBookPanel.WIDTH
 			&& mouseY >= this.bookY() - 14 && mouseY < this.bookY() + RecipeBookPanel.HEIGHT) {
-			this.book.scroll(delta);
+			this.book.scroll(delta, this.minecraft == null ? null : this.minecraft.player);
 			return true;
 		}
 		return super.mouseScrolled(mouseX, mouseY, delta);
@@ -185,10 +236,18 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (this.book.isOpen()) {
+			// 退格、方向键、全选与复制粘贴交给输入框组件
+			if (this.searchField != null && this.searchField.isFocused()
+				&& this.searchField.keyPressed(keyCode, scanCode, modifiers)) {
+				return true;
+			}
 			// ESC：先清空搜索词，再关书，最后才交还给原版（关界面）
 			if (keyCode == 256) {
 				if (this.book.hasQuery()) {
 					this.book.clearQuery();
+					if (this.searchField != null) {
+						this.searchField.setValue("");
+					}
 					return true;
 				}
 				this.book.close();
@@ -200,10 +259,6 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 				return this.book.fillFirst(this.minecraft == null ? null : this.minecraft.player,
 					index -> sendButton(ComposerMenu.BOOK_BASE + index));
 			}
-			// 退格：删掉搜索词最后一个字符
-			if (keyCode == 259 && this.book.backspace()) {
-				return true;
-			}
 		}
 		return super.keyPressed(keyCode, scanCode, modifiers);
 	}
@@ -211,8 +266,8 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 	@Override
 	public boolean charTyped(char codePoint, int modifiers) {
 		// 配方书展开时，键盘输入全部进入搜索框，不再触发容器快捷键
-		if (this.book.isOpen() && this.book.appendQuery(codePoint)) {
-			return true;
+		if (this.book.isOpen()) {
+			return this.searchField != null && this.searchField.charTyped(codePoint, modifiers);
 		}
 		return super.charTyped(codePoint, modifiers);
 	}

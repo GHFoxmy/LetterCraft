@@ -26,6 +26,8 @@ public class ComposerMenu extends BaseMenu {
 
 	public static final int BUTTON_COMBINE = 0;
 	public static final int BUTTON_CLEAR = 1;
+	/** 按住 Shift 点「合成」：一次合成到上限。 */
+	public static final int BUTTON_COMBINE_ALL = 2;
 
 	/** 配方书条目按钮 id 的起始值，实际 id 为 {@code BOOK_BASE + 词表序号}。 */
 	public static final int BOOK_BASE = 1000;
@@ -94,8 +96,9 @@ public class ComposerMenu extends BaseMenu {
 
 	@Override
 	public boolean clickMenuButton(Player player, int id) {
-		if (id == BUTTON_COMBINE) {
-			boolean crafted = ComposeService.craft(this.container, INPUT_SLOTS, OUTPUT_SLOT, player);
+		if (id == BUTTON_COMBINE || id == BUTTON_COMBINE_ALL) {
+			boolean crafted = ComposeService.craft(this.container, INPUT_SLOTS, OUTPUT_SLOT, player,
+				id == BUTTON_COMBINE_ALL ? Integer.MAX_VALUE : 1);
 			if (crafted) {
 				this.broadcastChanges();
 			}
@@ -113,7 +116,7 @@ public class ComposerMenu extends BaseMenu {
 			if (entry == null) {
 				return false;
 			}
-			boolean filled = ComposeService.fillFromRecipe(this.container, INPUT_SLOTS, entry, player);
+			boolean filled = ComposeService.fillFromRecipe(this.container, INPUT_SLOTS, entry, player, true);
 			if (filled) {
 				this.broadcastChanges();
 			}

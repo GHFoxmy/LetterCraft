@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
-![Version](https://img.shields.io/badge/version-0.3.0-blue)
+![Version](https://img.shields.io/badge/version-0.4.0-blue)
 [![build](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml/badge.svg)](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml)
 
 LetterCraft is a Minecraft mod. The **Letter Decomposer** splits an item into individual letter items
@@ -37,13 +37,17 @@ Download the latest build from [Releases](https://github.com/GHFoxmy/LetterCraft
 - **Letter Decomposer** — insert an item and press *Decompose*. The whole stack is converted into the
   letters of its English name in a single operation.
 - **Letter Composer** — place letters in spelling order and press *Combine*. Each press consumes one
-  letter per slot, and stacked slots allow repeated crafts.
+  letter per slot; hold `Shift` while pressing to craft up to the limit at once (bounded by the stacks
+  in the letter slots and the room left in the result slot).
 - **Letter Pouch** — stores up to 26 letter types with effectively unlimited capacity. Right-click
   withdraws the most recently stored letter (LIFO); sneak + right-click stores every letter in your
   inventory.
 - **Recipe book** — a side panel on the composer, organised with vanilla-like categories
   (Food, Potions, Combat, Redstone, Tools, Materials, Blocks). Entries are highlighted when you own the
-  required letters, and clicking one lays the letters out automatically.
+  required letters, and clicking one lays the letters out automatically; clicking the same entry again
+  adds one more batch to every slot so a single *Combine* can produce several items. The search field
+  supports caret movement, selection and copy/paste, and the toggle to its right filters the list down
+  to the recipes your current letters can actually make.
 - **Code-drawn GUI** — panels, slots, paper strips and arrows are drawn at runtime from a single set of
   layout constants. No GUI textures, so slots can never drift away from their artwork.
 - **Creative-only toggle** — creative/command-only items are included in the word table and can be
@@ -60,7 +64,7 @@ Download the latest build from [Releases](https://github.com/GHFoxmy/LetterCraft
 ## Installation
 
 1. Install Minecraft 1.20.1 with Forge 47.1.x.
-2. Place `lettercraft-0.2.1.jar` into the `mods/` directory.
+2. Place `lettercraft-0.4.0.jar` into the `mods/` directory.
 3. Launch the game. All items appear under the *LetterCraft* creative tab.
 
 ## Getting started
@@ -88,6 +92,8 @@ Planks use the `#minecraft:planks` tag, so any wood type works.
   last row centred) on a 252 × 224 panel.
 - At most 12 slots per row, so the panel width is fixed and long words wrap onto the next row.
 - The recipe book sits to the right of the composer; when open, the whole screen shifts left to stay centred.
+- The craftable-only toggle only narrows the list; it never changes a recipe. Turning it off restores
+  every entry in the current category.
 - Hovering any covered item shows its official English name, letter count and category.
 
 ## Configuration
@@ -122,7 +128,7 @@ JDK 17 is required:
 ./gradlew build
 ```
 
-The artifact is written to `build/libs/lettercraft-0.2.1.jar` and is already reobfuscated to SRG names.
+The artifact is written to `build/libs/lettercraft-0.4.0.jar` and is already reobfuscated to SRG names.
 
 On Windows no extra step is needed. On Linux or macOS, if `./gradlew` reports `Permission denied`, run `bash ./gradlew build` or `chmod +x gradlew` first.
 
