@@ -161,7 +161,7 @@ public final class RecipeBookPanel {
 		List<Integer> filtered = new ArrayList<>();
 		for (int index : base) {
 			WordEntry entry = WordTable.recipeAt(index);
-			if (entry != null && craftable(entry, owned)) {
+			if (entry != null && craftable(entry, owned, player)) {
 				filtered.add(index);
 			}
 		}
@@ -266,7 +266,7 @@ public final class RecipeBookPanel {
 			if (entry == null) {
 				continue;
 			}
-			boolean craftable = craftable(entry, owned);
+			boolean craftable = craftable(entry, owned, player);
 			if (inside) {
 				hoveredRecipe = indexes.get(position);
 			}
@@ -325,10 +325,17 @@ public final class RecipeBookPanel {
 					lines.add(Component.translatable("tooltip.lettercraft.creative")
 						.withStyle(ChatFormatting.LIGHT_PURPLE));
 				}
-				if (!ComposeService.craftAllowed(entry)) {
+				ComposeService.DenyReason denial = ComposeService.denyReason(entry, player);
+				if (denial == ComposeService.DenyReason.VARIANT) {
+					lines.add(Component.translatable("gui.lettercraft.book_variant_blocked")
+						.withStyle(ChatFormatting.RED));
+				} else if (denial == ComposeService.DenyReason.MODE) {
+					lines.add(Component.translatable("gui.lettercraft.book_mode_blocked")
+						.withStyle(ChatFormatting.RED));
+				} else if (denial == ComposeService.DenyReason.CONFIG) {
 					lines.add(Component.translatable("gui.lettercraft.book_creative_blocked")
 						.withStyle(ChatFormatting.RED));
-				} else if (craftable(entry, owned)) {
+				} else if (craftable(entry, owned, player)) {
 					lines.add(Component.translatable("gui.lettercraft.book_click")
 						.withStyle(ChatFormatting.GREEN));
 					lines.add(Component.translatable("gui.lettercraft.book_click_more")
@@ -437,7 +444,7 @@ public final class RecipeBookPanel {
 		int[] owned = player == null ? new int[LetterMath.LETTER_COUNT] : ComposeService.countLetters(player);
 		for (int index : currentIndexes(player)) {
 			WordEntry entry = WordTable.recipeAt(index);
-			if (entry != null && craftable(entry, owned)) {
+			if (entry != null && craftable(entry, owned, player)) {
 				onClick.accept(index);
 				return true;
 			}
@@ -462,8 +469,8 @@ public final class RecipeBookPanel {
 		return label.isEmpty() ? "?" : label.substring(0, 1);
 	}
 
-	private static boolean craftable(WordEntry entry, int[] owned) {
-		if (!ComposeService.craftAllowed(entry)) {
+	private static boolean craftable(WordEntry entry, int[] owned, Player player) {
+		if (!ComposeService.craftAllowed(entry, player)) {
 			return false;
 		}
 		int[] need = LetterMath.counts(entry.word());

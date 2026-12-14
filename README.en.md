@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
-![Version](https://img.shields.io/badge/version-0.4.0-blue)
+![Version](https://img.shields.io/badge/version-0.5.0-blue)
 [![build](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml/badge.svg)](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml)
 
 LetterCraft is a Minecraft mod. The **Letter Decomposer** splits an item into individual letter items
@@ -48,10 +48,16 @@ Download the latest build from [Releases](https://github.com/GHFoxmy/LetterCraft
   adds one more batch to every slot so a single *Combine* can produce several items. The search field
   supports caret movement, selection and copy/paste, and the toggle to its right filters the list down
   to the recipes your current letters can actually make.
-- **Code-drawn GUI** — panels, slots, paper strips and arrows are drawn at runtime from a single set of
-  layout constants. No GUI textures, so slots can never drift away from their artwork.
-- **Creative-only toggle** — creative/command-only items are included in the word table and can be
-  crafted, but a config option can forbid crafting them in survival.
+- **Vanilla-looking inventory** — panels, slots, paper strips and arrows are drawn at runtime from a single
+  set of layout constants, while the player inventory uses the vanilla `inventory.png` section. Opening a
+  workstation shows the same inventory as a vanilla crafting table; only the workstation itself differs.
+- **Axe mining** — both workstations are in the `minecraft:mineable/axe` tag, so axes dig faster while
+  bare hands still break them and drop the contents.
+- **Creative-only items need creative mode** — bedrock, barriers, command blocks, spawn eggs and bundles
+  still decompose and stay listed, but crafting them in survival or adventure is refused with a reason.
+  `creativeCraftable` turns the whole restriction off.
+- **Content-carrying items cannot be crafted** — potions, enchanted books, written books and similar items
+  live entirely in their data components, so letters would only produce an empty shell. They decompose only.
 
 ## Requirements
 
@@ -64,7 +70,7 @@ Download the latest build from [Releases](https://github.com/GHFoxmy/LetterCraft
 ## Installation
 
 1. Install Minecraft 1.20.1 with Forge 47.1.x.
-2. Place `lettercraft-0.4.0.jar` into the `mods/` directory.
+2. Place `lettercraft-0.5.0.jar` into the `mods/` directory.
 3. Launch the game. All items appear under the *LetterCraft* creative tab.
 
 ## Getting started
@@ -102,7 +108,7 @@ The config file is `config/lettercraft-common.toml`:
 
 | Option | Type | Default | Description |
 | --- | --- | --- | --- |
-| `creativeCraftable` | boolean | `true` | Whether creative/command-only items (bedrock, spawn eggs, command blocks, …) may be crafted from letters. When `false`, entries stay visible in the table and recipe book but crafting is refused. |
+| `creativeCraftable` | boolean | `true` | Whether creative/command-only items (bedrock, spawn eggs, command blocks, bundles, …) can be crafted. By default only creative mode may craft them and survival/adventure is refused; when `false`, no mode can craft them while the table and recipe book still list the entries. |
 
 ## Word table and data
 
@@ -128,7 +134,7 @@ JDK 17 is required:
 ./gradlew build
 ```
 
-The artifact is written to `build/libs/lettercraft-0.4.0.jar` and is already reobfuscated to SRG names.
+The artifact is written to `build/libs/lettercraft-0.5.0.jar` and is already reobfuscated to SRG names.
 
 On Windows no extra step is needed. On Linux or macOS, if `./gradlew` reports `Permission denied`, run `bash ./gradlew build` or `chmod +x gradlew` first.
 
@@ -170,7 +176,8 @@ Players with permission level 2 can run:
 
 The command walks the whole word table and verifies the chain *word → ordered letters → same item*, plus
 ordering checks, whole-stack decomposition, stacked crafting, alias handling, creative flags, grid
-capacity and pouch behaviour, then prints a summary.
+capacity, pouch behaviour and (since 0.5.0) the crafting rules — variant-sensitive items must be refused
+and creative-only items must be blocked outside creative mode. It ends with a summary.
 
 ## Documentation
 

@@ -89,5 +89,9 @@
   "gui.lettercraft.book_click_more": "再次点击：再多摆一份",
   "message.lettercraft.combined_many": "合成成功：%1$s ×%2$s",
   "message.lettercraft.filled_more": "已按配方摆好：%1$s ×%2$s",
-  "message.lettercraft.grid_full": "字母格已摆满 %s 份，先合成或清空"
+  "message.lettercraft.grid_full": "字母格已摆满 %s 份，先合成或清空",
+  "message.lettercraft.variant_blocked": "这种物品的具体变体无法用字母还原，只能分解",
+  "message.lettercraft.mode_blocked": "生存与冒险模式无法合成这种物品，请切换到创造模式",
+  "gui.lettercraft.book_variant_blocked": "变体物品：只能分解，不能合成",
+  "gui.lettercraft.book_mode_blocked": "仅创造模式可合成"
 }

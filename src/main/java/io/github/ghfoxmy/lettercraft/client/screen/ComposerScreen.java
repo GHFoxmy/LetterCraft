@@ -133,7 +133,8 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 		GuiPaint.header(graphics, this.imageWidth);
 		GuiPaint.paperStrip(graphics, GuiLayout.Composer.STRIP_X, GuiLayout.Composer.STRIP_Y,
 			GuiLayout.Composer.STRIP_WIDTH, GuiLayout.Composer.STRIP_HEIGHT);
-		GuiPaint.slots(graphics, this.menu);
+		GuiPaint.playerInventory(graphics, GuiLayout.Composer.playerInvX(), GuiLayout.Composer.INV_Y);
+		GuiPaint.slots(graphics, this.menu, GuiLayout.Composer.CONTAINER_SLOTS);
 		GuiPaint.arrowRight(graphics, GuiLayout.Composer.ARROW_X, GuiLayout.Composer.ARROW_Y);
 		graphics.pose().popPose();
 	}
@@ -141,7 +142,8 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 	@Override
 	protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
 		graphics.drawString(this.font, this.title, 8, 6, GuiPaint.INK, false);
-		graphics.drawString(this.font, this.playerInventoryTitle, 8, GuiLayout.Composer.LABEL_Y, GuiPaint.INK, false);
+		graphics.drawString(this.font, this.playerInventoryTitle,
+			GuiLayout.Composer.playerInvX(), GuiLayout.Composer.LABEL_Y, GuiPaint.INK, false);
 
 		int textX = GuiLayout.Composer.TEXT_X;
 		int textY = GuiLayout.Composer.TEXT_Y;

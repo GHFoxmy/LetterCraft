@@ -89,5 +89,9 @@
   "gui.lettercraft.book_click_more": "Click again: add one more batch",
   "message.lettercraft.combined_many": "Crafted: %1$s ×%2$s",
   "message.lettercraft.filled_more": "Laid out: %1$s ×%2$s",
-  "message.lettercraft.grid_full": "The letter grid is full (%s batches), craft or clear it first"
+  "message.lettercraft.grid_full": "The letter grid is full (%s batches), craft or clear it first",
+  "message.lettercraft.variant_blocked": "This item's variant cannot be rebuilt from letters; it can only be split",
+  "message.lettercraft.mode_blocked": "Survival and adventure cannot craft this item; switch to creative mode",
+  "gui.lettercraft.book_variant_blocked": "Variant item: split only, never craft",
+  "gui.lettercraft.book_mode_blocked": "Creative mode only"
 }

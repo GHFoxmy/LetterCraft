@@ -2,13 +2,16 @@ package io.github.ghfoxmy.lettercraft.client.screen;
 
 import io.github.ghfoxmy.lettercraft.common.GuiLayout;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 
 /**
- * 界面绘制元件：面板、凹槽、标题条、纸条与箭头。
+ * 界面绘制元件：面板、凹槽、原版物品栏、标题条、纸条与箭头。
  *
- * <p>所有元件按坐标实时绘制，贴图中不烘焙槽位边框，因此槽位视觉位置与菜单槽位始终一致。</p>
+ * <p>工作台自有的槽位（字母格、成果槽、分解输入槽）按坐标实时绘制，玩家背包与快捷栏直接
+ * 取原版 {@code inventory.png} 中对应的那一段，因此打开工作台时的物品栏与打开原版工作台
+ * 完全一致。</p>
  */
 public final class GuiPaint {
 
@@ -23,6 +26,10 @@ public final class GuiPaint {
 	public static final int HEADER = 0xFFE3D3AF;
 	public static final int HEADER_LINE = 0xFFA78C5E;
 	public static final int INK = 0xFF3B2E17;
+
+	/** 原版容器界面贴图，玩家背包段位于 (0, 83)，176 × 83。 */
+	private static final ResourceLocation INVENTORY_TEXTURE =
+		new ResourceLocation("textures/gui/container/inventory.png");
 
 	private GuiPaint() {
 	}
@@ -41,6 +48,19 @@ public final class GuiPaint {
 	}
 
 	/**
+	 * 铺原版玩家物品栏：包含 3 行背包、快捷栏与它们之间的分隔。
+	 *
+	 * @param invX 背包首列槽位的面板内 x 坐标
+	 * @param invY 背包首行槽位的面板内 y 坐标
+	 */
+	public static void playerInventory(GuiGraphics graphics, int invX, int invY) {
+		graphics.blit(INVENTORY_TEXTURE,
+			invX - GuiLayout.INV_X, invY - 1,
+			GuiLayout.VANILLA_INV_U, GuiLayout.VANILLA_INV_V,
+			GuiLayout.VANILLA_INV_WIDTH, GuiLayout.VANILLA_INV_HEIGHT);
+	}
+
+	/**
 	 * 绘制 18×18 的凹槽。
 	 *
 	 * @param x 槽内物品左上角 x 坐标
@@ -56,9 +76,15 @@ public final class GuiPaint {
 		graphics.fill(left + GuiLayout.SLOT - 1, top, left + GuiLayout.SLOT, top + GuiLayout.SLOT, SLOT_LIGHT);
 	}
 
-	/** 按菜单槽位批量绘制凹槽。 */
-	public static void slots(GuiGraphics graphics, AbstractContainerMenu menu) {
-		for (Slot slot : menu.slots) {
+	/**
+	 * 按菜单槽位批量绘制凹槽。
+	 *
+	 * @param limit 只绘制前若干个槽位；玩家背包由原版贴图提供底纹，传工作台自有槽位数即可
+	 */
+	public static void slots(GuiGraphics graphics, AbstractContainerMenu menu, int limit) {
+		int count = Math.min(limit, menu.slots.size());
+		for (int i = 0; i < count; i++) {
+			Slot slot = menu.slots.get(i);
 			slot(graphics, slot.x, slot.y);
 		}
 	}

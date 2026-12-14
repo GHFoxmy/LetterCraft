@@ -49,15 +49,16 @@ public class DecomposerScreen extends AbstractContainerScreen<DecomposerMenu> {
 		GuiPaint.paperStrip(graphics,
 			GuiLayout.Decomposer.STRIP_X, GuiLayout.Decomposer.STRIP_Y,
 			GuiLayout.Decomposer.STRIP_WIDTH, GuiLayout.Decomposer.STRIP_HEIGHT);
-		GuiPaint.slots(graphics, this.menu);
+		GuiPaint.playerInventory(graphics, GuiLayout.Decomposer.playerInvX(), GuiLayout.Decomposer.INV_Y);
+		GuiPaint.slots(graphics, this.menu, 1);
 		graphics.pose().popPose();
 	}
 
 	@Override
 	protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
 		graphics.drawString(this.font, this.title, 8, 6, GuiPaint.INK, false);
-		graphics.drawString(this.font, this.playerInventoryTitle, 8,
-			GuiLayout.Decomposer.LABEL_Y, GuiPaint.INK, false);
+		graphics.drawString(this.font, this.playerInventoryTitle,
+			GuiLayout.Decomposer.playerInvX(), GuiLayout.Decomposer.LABEL_Y, GuiPaint.INK, false);
 
 		int textX = GuiLayout.Decomposer.TEXT_X;
 		int textY = GuiLayout.Decomposer.TEXT_Y;

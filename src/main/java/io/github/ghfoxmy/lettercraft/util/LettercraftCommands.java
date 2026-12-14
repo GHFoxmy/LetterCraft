@@ -57,6 +57,7 @@ public final class LettercraftCommands {
 		checkStackedCraft(report, context);
 		checkAliases(report);
 		checkCreativeFlags(report);
+		checkCraftRules(report);
 		checkLayout(report, context);
 		checkPouch(report);
 
@@ -67,7 +68,7 @@ public final class LettercraftCommands {
 		String categoryLine = categorySummary();
 		String coverage = "覆盖 " + WordTable.itemCount() + " 个物品（每条配方对应一个单词，同名物品共用一条；"
 			+ "其中创造专属 " + WordTable.creativeCount() + " 条"
-			+ (LettercraftConfig.creativeCraftable() ? "，允许合成" : "，已禁止合成") + "）";
+			+ "，仅创造模式可合成" + (LettercraftConfig.creativeCraftable() ? "" : "（配置已整体关闭）") + "）";
 		String batchLine = "整组分解 " + BATCH_SIZE + " 个 " + CHECK_TARGET + " → " + context.batchLetters
 			+ " 个字母；堆叠合成 A/P/P/L/E 各 " + STACK_SIZE + " 个 → 可合 " + context.crafts + " 次";
 		String layoutLine = "字母格 " + context.slots + " 个（按最长单词 " + context.longestWord
@@ -192,6 +193,26 @@ public final class LettercraftCommands {
 		WordEntry apple = WordTable.entry(Items.APPLE);
 		if (apple == null || apple.creative()) {
 			report.failed("普通物品被误标为创造专属：" + CHECK_TARGET);
+		}
+	}
+
+	/** 验证合成权限：变体敏感物品一律拒绝，创造专属物品在没有创造模式上下文时拒绝。 */
+	private static void checkCraftRules(Report report) {
+		WordEntry potion = WordTable.entry(Items.LINGERING_POTION);
+		if (potion == null) {
+			report.failed("药水条目漏收");
+		} else if (ComposeService.denyReason(potion, null) != ComposeService.DenyReason.VARIANT) {
+			report.failed("变体敏感物品（滞留型药水）仍可合成");
+		}
+		WordEntry bedrock = WordTable.entry(Items.BEDROCK);
+		if (bedrock == null) {
+			report.failed("基岩条目漏收");
+		} else if (ComposeService.denyReason(bedrock, null) == ComposeService.DenyReason.NONE) {
+			report.failed("创造专属物品在无创造模式上下文时仍可合成");
+		}
+		WordEntry apple = WordTable.entry(Items.APPLE);
+		if (apple == null || ComposeService.denyReason(apple, null) != ComposeService.DenyReason.NONE) {
+			report.failed("普通物品被误判为不可合成");
 		}
 	}
 

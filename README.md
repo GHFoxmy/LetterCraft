@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
-![Version](https://img.shields.io/badge/version-0.4.0-blue)
+![Version](https://img.shields.io/badge/version-0.5.0-blue)
 [![build](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml/badge.svg)](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml)
 
 LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的官方英文名把它拆成一个个字母物品，
@@ -36,8 +36,10 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 - **字母合成工作台**：按单词顺序摆放字母后点击「合成」，每点击一次消耗每格 1 个字母；按住 `Shift` 点击则一次合成到上限（受字母槽次数与成果槽容量限制）。纸条实时显示拼写结果、候选条数与可合成次数。
 - **字母储存袋**：26 种字母各自计数，容量视为无限；右键取出最近存入的字母（后进先出），潜行右键收纳背包内全部字母。
 - **配方书**：合成台右侧的独立面板，按原版分类（食物/药品/战斗/红石/工具/材料/方块）分页展示词表，字母充足时高亮，点击可自动摆盘；同一条目再次点击会在每格各加一份，一次合成多份。面板顶部带搜索框（支持光标、选中与复制粘贴），输入物品名或单词片段即可跨分类查找；搜索框右侧的「只显示可合成」开关可把列表收窄到当前字母够用的条目，回车直接摆好第一条可合成的配方。
-- **界面完全由代码绘制**：面板、槽位、纸条、箭头均按统一几何常量实时绘制，不使用 GUI 贴图，避免贴图与槽位错位。
-- **创造专属物品开关**：创造/命令专属物品同样可以分解与合成，可通过配置禁止其在生存模式中合成。
+- **界面与原版工作台一致**：面板、槽位、纸条、箭头按统一几何常量实时绘制；玩家背包与快捷栏直接铺原版 `inventory.png` 的对应段，打开工作台时的物品栏和原版工作台完全一样，只有工作方块本身不同。
+- **斧头挖掘**：两个工作台并入 `minecraft:mineable/axe` 标签，用斧头挖得更快，徒手也能挖下并掉落内容物。
+- **创造专属物品只在创造模式可合成**：基岩、屏障、命令方块、刷怪蛋、收纳袋等条目照常分解、照常显示，但在生存与冒险模式下合成会被拦下并提示原因；配置项 `creativeCraftable` 可整体关闭这条限制。
+- **药水、附魔书、成书这类只认内容的物品不能合成**：它们的价值全在数据组件里，字母只能拼出空壳，因此只允许分解。
 
 ## 环境要求
 
@@ -50,7 +52,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ## 安装
 
 1. 安装 Minecraft 1.20.1 与 Forge 47.1.x。
-2. 将 `lettercraft-0.4.0.jar` 放入游戏目录的 `mods/` 文件夹。
+2. 将 `lettercraft-0.5.0.jar` 放入游戏目录的 `mods/` 文件夹。
 3. 启动游戏，在创造模式物品栏的「字母工坊」分类中可见全部物品。
 
 ## 快速上手
@@ -85,7 +87,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 
 | 配置项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `creativeCraftable` | boolean | `true` | 是否允许通过字母合成创造/命令专属物品（基岩、刷怪蛋、命令方块等）。设为 `false` 时词表与配方书仍保留这些条目，但合成会被拒绝。 |
+| `creativeCraftable` | boolean | `true` | 创造/命令专属物品（基岩、刷怪蛋、命令方块、收纳袋等）能否合成。默认只有创造模式能合成，生存与冒险会被拦下；设为 `false` 时任何模式都不能合成，词表与配方书仍保留这些条目。 |
 
 ## 词表与数据
 
@@ -110,7 +112,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ./gradlew build
 ```
 
-产物位于 `build/libs/lettercraft-0.4.0.jar`，已重混淆至 SRG 名，可直接放入 `mods/`。
+产物位于 `build/libs/lettercraft-0.5.0.jar`，已重混淆至 SRG 名，可直接放入 `mods/`。
 
 Windows 上无需额外处理；Linux 与 macOS 若提示 `Permission denied`，改用 `bash ./gradlew build`，或先执行 `chmod +x gradlew`。
 
@@ -150,7 +152,7 @@ lettercraft/
 /lettercraft check
 ```
 
-该命令遍历词表，验证「单词 → 按顺序摆字母 → 还原为同一物品」的完整链路，并检查顺序判定、整组分解、堆叠合成、同名别名、创造专属标记、槽位容量与储存袋行为，最后输出统计摘要。
+该命令遍历词表，验证「单词 → 按顺序摆字母 → 还原为同一物品」的完整链路，并检查顺序判定、整组分解、堆叠合成、同名别名、创造专属标记、格位容量与储存袋行为；0.5.0 起还检查合成规则（变体敏感物品不可合成、创造专属物品在非创造模式被拦截），最后输出统计摘要。
 
 ## 文档
 

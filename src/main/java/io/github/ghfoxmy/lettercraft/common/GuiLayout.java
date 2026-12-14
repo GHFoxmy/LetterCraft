@@ -6,7 +6,8 @@ import io.github.ghfoxmy.lettercraft.util.WordTable;
  * 工作台界面的尺寸与槽位坐标定义。
  *
  * <p>坐标集中在此处定义，菜单（服务端槽位）与界面（客户端绘制）均从此处取值，避免两处常量漂移。
- * 界面全部由代码绘制，因此不存在贴图与槽位对不齐的问题。</p>
+ * 面板与工作台自有槽位由代码绘制，玩家物品栏段直接铺原版 {@code inventory.png} 的对应区域，
+ * 因此界面没有随包贴图，也不存在贴图与槽位对不齐的问题。</p>
  *
  * <p>合成台格位数量不写死：取词表中最长单词的字母数（当前为
  * {@code WAYFINDERARMORTRIMSMITHINGTEMPLATE}，34 个字母）。每行最多 12 格，宽度因此封顶，
@@ -22,6 +23,12 @@ public final class GuiLayout {
 
 	/** 相邻槽位的间距。 */
 	public static final int PITCH = 18;
+
+	/** 原版 inventory.png 中玩家背包段的尺寸与起点：只含 3 行背包 + 快捷栏。 */
+	public static final int VANILLA_INV_WIDTH = 176;
+	public static final int VANILLA_INV_HEIGHT = 83;
+	public static final int VANILLA_INV_U = 0;
+	public static final int VANILLA_INV_V = 83;
 
 	/** 玩家背包左上角 x 坐标。 */
 	public static final int INV_X = 8;
@@ -51,6 +58,11 @@ public final class GuiLayout {
 		public static final int INV_X = GuiLayout.INV_X;
 		public static final int INV_Y = 84;
 		public static final int HOTBAR_Y = 142;
+
+		/** 玩家背包首列在面板内的 x 坐标：原版背包段在面板里居中。 */
+		public static int playerInvX() {
+			return (WIDTH - GuiLayout.VANILLA_INV_WIDTH) / 2 + GuiLayout.INV_X;
+		}
 
 		private Decomposer() {
 		}
@@ -116,7 +128,14 @@ public final class GuiLayout {
 		public static final int INV_X = GuiLayout.INV_X;
 		public static final int INV_Y = LABEL_Y + 12;
 		public static final int HOTBAR_Y = INV_Y + 60;
-		public static final int HEIGHT = HOTBAR_Y + 28;
+
+		/** 面板底边与原版背包段的底边对齐，避免物品栏下方留一条空白。 */
+		public static final int HEIGHT = INV_Y + GuiLayout.VANILLA_INV_HEIGHT - 1;
+
+		/** 玩家背包首列在面板内的 x 坐标：原版背包段在面板里居中。 */
+		public static int playerInvX() {
+			return (WIDTH - GuiLayout.VANILLA_INV_WIDTH) / 2 + GuiLayout.INV_X;
+		}
 
 		/** 配方书：位于界面右侧的独立面板，不遮挡字母格。 */
 		public static final int BOOK_WIDTH = 140;

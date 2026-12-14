@@ -67,7 +67,7 @@ public class ComposerMenu extends BaseMenu {
 			}
 		});
 
-		addPlayerInventory(playerInventory, GuiLayout.Composer.INV_X,
+		addPlayerInventory(playerInventory, GuiLayout.Composer.playerInvX(),
 			GuiLayout.Composer.INV_Y, GuiLayout.Composer.HOTBAR_Y);
 	}
 

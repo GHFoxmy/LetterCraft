@@ -45,7 +45,7 @@ public class DecomposerMenu extends BaseMenu {
 			}
 		});
 
-		addPlayerInventory(playerInventory, GuiLayout.Decomposer.INV_X,
+		addPlayerInventory(playerInventory, GuiLayout.Decomposer.playerInvX(),
 			GuiLayout.Decomposer.INV_Y, GuiLayout.Decomposer.HOTBAR_Y);
 	}
 

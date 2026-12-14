@@ -4,6 +4,7 @@ import io.github.ghfoxmy.lettercraft.common.LettercraftConfig;
 import io.github.ghfoxmy.lettercraft.registry.ModItems;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -12,6 +13,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * 合成逻辑：把按顺序摆放的字母还原为物品。
@@ -25,6 +27,30 @@ public final class ComposeService {
 
 	/** 单个字母槽的堆叠上限，同时也是同一条配方一次能摆的份数上限。 */
 	private static final int MAX_BATCHES = 64;
+
+	/**
+	 * 只能靠数据组件区分内容、无法用字母还原出具体变体的物品。
+	 *
+	 * <p>药水、附魔书、成书这类物品的价值全在数据组件里：只按物品类型合成出来的是空壳，
+	 * 例如没有效果的「不可合成的滞留型药水」或没有内容的成书。因此这类条目只允许分解，
+	 * 不允许合成。</p>
+	 */
+	private static final Set<Item> VARIANT_SENSITIVE = Set.of(
+		Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW,
+		Items.ENCHANTED_BOOK, Items.WRITTEN_BOOK, Items.FILLED_MAP,
+		Items.FIREWORK_ROCKET, Items.FIREWORK_STAR);
+
+	/** 合成被拒绝的原因。 */
+	public enum DenyReason {
+		/** 允许合成。 */
+		NONE,
+		/** 需要具体变体，字母无法还原。 */
+		VARIANT,
+		/** 创造专属物品，当前游戏模式不允许。 */
+		MODE,
+		/** 创造专属物品，配置里已整体关闭。 */
+		CONFIG
+	}
 
 	private ComposeService() {
 	}
@@ -113,8 +139,9 @@ public final class ComposeService {
 		}
 		ItemStack result = new ItemStack(matched);
 
-		if (!craftAllowed(WordTable.entry(result.getItem()))) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.creative_blocked"), true);
+		DenyReason denial = denyReason(WordTable.entry(result.getItem()), player);
+		if (denial != DenyReason.NONE) {
+			player.displayClientMessage(Component.translatable(denialKey(denial)), true);
 			return false;
 		}
 
@@ -215,6 +242,12 @@ public final class ComposeService {
 			}
 		}
 
+		DenyReason denial = denyReason(entry, player);
+		if (denial != DenyReason.NONE) {
+			player.displayClientMessage(Component.translatable(denialKey(denial)), true);
+			return false;
+		}
+
 		int target = batches + 1;
 		int[] need = LetterMath.counts(entry.word());
 		int[] owned = countLetters(player);
@@ -294,9 +327,47 @@ public final class ComposeService {
 		return counts;
 	}
 
-	/** 判断条目当前是否允许合成：创造专属条目受配置开关限制。 */
-	public static boolean craftAllowed(@Nullable WordEntry entry) {
-		return entry == null || !entry.creative() || LettercraftConfig.creativeCraftable();
+	/**
+	 * 判断条目当前是否允许合成。
+	 *
+	 * <p>三条规则：变体敏感物品一律不允许；创造专属物品只在创造模式且配置未关闭时允许；
+	 * 其余物品不做限制。</p>
+	 *
+	 * @param entry  词表条目，{@code null} 视为允许
+	 * @param player 发起合成的玩家，{@code null} 表示没有玩家上下文，按生存处理
+	 */
+	public static DenyReason denyReason(@Nullable WordEntry entry, @Nullable Player player) {
+		if (entry == null) {
+			return DenyReason.NONE;
+		}
+		if (VARIANT_SENSITIVE.contains(entry.item())) {
+			return DenyReason.VARIANT;
+		}
+		if (!entry.creative()) {
+			return DenyReason.NONE;
+		}
+		if (!LettercraftConfig.creativeCraftable()) {
+			return DenyReason.CONFIG;
+		}
+		if (player == null || !player.isCreative()) {
+			return DenyReason.MODE;
+		}
+		return DenyReason.NONE;
+	}
+
+	/** 是否允许合成，等价于 {@code denyReason(...) == NONE}。 */
+	public static boolean craftAllowed(@Nullable WordEntry entry, @Nullable Player player) {
+		return denyReason(entry, player) == DenyReason.NONE;
+	}
+
+	/** 拒绝原因对应的语言键。 */
+	public static String denialKey(DenyReason reason) {
+		return switch (reason) {
+			case VARIANT -> "message.lettercraft.variant_blocked";
+			case MODE -> "message.lettercraft.mode_blocked";
+			case CONFIG -> "message.lettercraft.creative_blocked";
+			case NONE -> "message.lettercraft.combined";
+		};
 	}
 
 	/**
