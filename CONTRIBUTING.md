@@ -40,8 +40,10 @@ docs: 补充 0.2.0 验收报告
 
 ## 版本号
 
-当前处于 `0.x.y` 非正式序列：`y` 表示功能与修复，`x` 表示里程碑。
-`build.gradle` 与 `src/main/resources/META-INF/mods.toml` 中的版本号必须一致。
+自 1.0.0 起进入正式序列：`x` 表示主版本（改动规则语义、词表格式才升），`y` 表示向后兼容的功能与修复，
+`z` 表示纯修复。`build.gradle` 与 `src/main/resources/META-INF/mods.toml` 中的版本号必须一致。
+
+0.x.y 开发序列的约定（历史）：`y` 表示功能与修复，`x` 表示里程碑。
 
 ## 许可证
 
