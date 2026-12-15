@@ -3,6 +3,7 @@ package io.github.ghfoxmy.lettercraft.client.screen;
 import io.github.ghfoxmy.lettercraft.common.GuiLayout;
 import io.github.ghfoxmy.lettercraft.menu.DecomposerMenu;
 import io.github.ghfoxmy.lettercraft.util.LetterMath;
+import io.github.ghfoxmy.lettercraft.util.WordEntry;
 import io.github.ghfoxmy.lettercraft.util.WordTable;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
@@ -76,16 +77,18 @@ public class DecomposerScreen extends AbstractContainerScreen<DecomposerMenu> {
 			return;
 		}
 
-		String name = WordTable.displayName(stack.getItem());
-		if (name == null) {
+		// 药水与附魔书的具体种类在数据组件里，必须按物品栈取词条，否则只会看到「没有英文名」
+		WordEntry entry = WordTable.entry(stack);
+		if (entry == null) {
 			graphics.drawString(this.font, Component.translatable("gui.lettercraft.no_word"),
 				textX, textY, 0xA34A1E, false);
 			return;
 		}
 
+		String name = entry.name();
 		graphics.drawString(this.font, name, textX, textY, 0x8A5A00, false);
 
-		int perItem = LetterMath.total(name);
+		int perItem = entry.letterCount();
 		int count = stack.getCount();
 		Component info = count <= 1
 			? Component.translatable("gui.lettercraft.letter_count", perItem)

@@ -68,6 +68,7 @@
   "tooltip.lettercraft.pouch_use": "Right-click to take · scroll while carried to switch · right-click the pouch with letters to insert",
   "tooltip.lettercraft.pouch_selected": "Next out: %s",
   "item.lettercraft.letter_pouch": "Letter Pouch",
+  "item.lettercraft.enchanted_book": "%s Enchanted Book",
   "gui.lettercraft.spelling_only": "Spelling: %s",
   "gui.lettercraft.book_word": "Word: %s",
   "gui.lettercraft.book_meta": "%s · %s letters",

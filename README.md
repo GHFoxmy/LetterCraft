@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
-![Version](https://img.shields.io/badge/version-0.7.0-blue)
+![Version](https://img.shields.io/badge/version-0.7.1-blue)
 [![build](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml/badge.svg)](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml)
 
 LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的官方英文名把它拆成一个个字母物品，
@@ -41,7 +41,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 - **玉（Jade）兼容**：装了玉时，鼠标指向方块会在方块信息里显示它对应物品形式的单词（大驼峰，如 `GrassBlock`）与字母数；没有对应物品就不显示，不装玉也照常运行。
 - **斧头挖掘**：两个工作台并入 `minecraft:mineable/axe` 标签，用斧头挖得更快，徒手也能挖下并掉落内容物。
 - **创造专属物品只在创造模式可合成**：基岩、屏障、命令方块、刷怪蛋、收纳袋等条目照常分解，但在生存与冒险模式下合成会被拦下并提示原因，配方书里也不列出；配置项 `creativeCraftable` 可整体关闭这条限制。
-- **药水与附魔书按种类可合成**：每种药水（含喷溅、滞留、药箭）与每条附魔各是一条配方，拼得出「是哪种药水、哪条附魔」；具体强度随机——药水在官方的普通 / 延长 / 强化之间随机，附魔书在 1 到最高等级之间随机，这是刻意的设计。成书、已填地图、烟花火箭与烟花之星的内容是玩家自己写的文字、画的地图与配的色，没有官方名可还原，仍然只允许分解。
+- **药水与附魔书按种类可合成**：每种药水（含喷溅、滞留、药箭）与每条附魔各是一条配方，拼得出「是哪种药水、哪条附魔」；具体强度随机——药水在官方的普通 / 延长 / 强化之间随机，附魔书在 1 到最高等级之间随机，这是刻意的设计。附魔书的物品名按当前语言写出是哪一条附魔，例如「水下速掘附魔书」「火焰附加附魔书」；强化与延长药水同样能分解回同一条配方。成书、已填地图、烟花火箭与烟花之星的内容是玩家自己写的文字、画的地图与配的色，没有官方名可还原，仍然只允许分解。
 
 ## 环境要求
 
@@ -54,7 +54,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ## 安装
 
 1. 安装 Minecraft 1.20.1 与 Forge 47.1.x。
-2. 将 `lettercraft-0.7.0.jar` 放入游戏目录的 `mods/` 文件夹。
+2. 将 `lettercraft-0.7.1.jar` 放入游戏目录的 `mods/` 文件夹。
 3. 启动游戏，在创造模式物品栏的「字母工坊」分类中可见全部物品。
 
 ## 快速上手
@@ -117,7 +117,7 @@ LetterCraft 是一个 Minecraft 模组：**字母分解工作台**按物品的�
 ./gradlew build
 ```
 
-产物位于 `build/libs/lettercraft-0.7.0.jar`，已重混淆至 SRG 名，可直接放入 `mods/`。
+产物位于 `build/libs/lettercraft-0.7.1.jar`，已重混淆至 SRG 名，可直接放入 `mods/`。
 
 Windows 上无需额外处理；Linux 与 macOS 若提示 `Permission denied`，改用 `bash ./gradlew build`，或先执行 `chmod +x gradlew`。
 

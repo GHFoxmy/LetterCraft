@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.EnchantedBookItem;
@@ -238,7 +239,13 @@ public final class WordTable {
 		return BY_ITEM.get(stack.getItem());
 	}
 
-	/** 读出物品栈的具体变体标识：药水取药水注册名，附魔书取首条附魔注册名。 */
+	/**
+	 * 读出物品栈的具体变体标识：药水取药水注册名，附魔书取首条附魔注册名。
+	 *
+	 * <p>词表把同一显示名的普通、延长、强化药水合并成一条记录，只写基础药水名，
+	 * 因此这里把 {@code long_}、{@code strong_} 前缀去掉再作为变体标识，
+	 * 强化药水、延长药水也能对上同一条配方并正常分解。</p>
+	 */
 	@Nullable
 	public static String variantOf(ItemStack stack) {
 		if (stack.isEmpty()) {
@@ -247,7 +254,7 @@ public final class WordTable {
 		if (stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION)
 			|| stack.is(Items.TIPPED_ARROW)) {
 			ResourceLocation id = ForgeRegistries.POTIONS.getKey(PotionUtils.getPotion(stack));
-			return id == null ? null : id.getPath();
+			return id == null ? null : strengthBase(id.getPath());
 		}
 		if (stack.is(Items.ENCHANTED_BOOK)) {
 			var enchantments = EnchantedBookItem.getEnchantments(stack);
@@ -258,6 +265,16 @@ public final class WordTable {
 			}
 		}
 		return null;
+	}
+
+	/** 去掉药水名里的强度前缀，得到词表记录使用的基础药水名。 */
+	private static String strengthBase(String path) {
+		for (String strength : POTION_STRENGTHS) {
+			if (!strength.isEmpty() && path.startsWith(strength)) {
+				return path.substring(strength.length());
+			}
+		}
+		return path;
 	}
 
 	/**
@@ -300,6 +317,10 @@ public final class WordTable {
 				int level = random == null ? Math.max(1, enchantment.getMaxLevel())
 					: 1 + random.nextInt(Math.max(1, enchantment.getMaxLevel()));
 				EnchantedBookItem.addEnchantment(stack, new EnchantmentInstance(enchantment, level));
+				// 附魔书在游戏里的物品名只有「附魔书」，看不出是哪一条附魔，这里按当前语言补上附魔名
+				stack.setHoverName(Component.translatable("item.lettercraft.enchanted_book",
+					Component.translatable(enchantment.getDescriptionId()))
+					.withStyle(style -> style.withItalic(false)));
 			}
 		}
 		return stack;
