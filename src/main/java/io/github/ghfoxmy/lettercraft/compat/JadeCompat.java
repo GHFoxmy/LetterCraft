@@ -1,5 +1,7 @@
 package io.github.ghfoxmy.lettercraft.compat;
 
+import io.github.ghfoxmy.lettercraft.util.LetterMath;
+import io.github.ghfoxmy.lettercraft.util.WordEntry;
 import io.github.ghfoxmy.lettercraft.util.WordTable;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -52,8 +54,31 @@ public final class JadeCompat implements IWailaPlugin {
 			if (word == null || word.isEmpty()) {
 				return;
 			}
-			tooltip.add(Component.translatable("gui.lettercraft.jade_word", word, word.length())
+			WordEntry entry = WordTable.entry(item);
+			String label = entry == null ? word : upperCamel(entry.name());
+			tooltip.add(Component.translatable("gui.lettercraft.jade_word", label, LetterMath.total(word))
 				.withStyle(ChatFormatting.GOLD));
+		}
+
+		/**
+		 * 英文名转大驼峰：按空格与标点分段，每段首字母大写，其余字符原样保留。
+		 *
+		 * <p>{@code Grass Block} → {@code GrassBlock}，{@code TNT} 仍为 {@code TNT}。
+		 * 单词本身没有分隔，直接对 {@code GRASSBLOCK} 做转换会切错段，因此借英文名分段。</p>
+		 */
+		private static String upperCamel(String name) {
+			StringBuilder out = new StringBuilder(name.length());
+			boolean boundary = true;
+			for (int i = 0; i < name.length(); i++) {
+				char c = name.charAt(i);
+				if (!Character.isLetterOrDigit(c)) {
+					boundary = true;
+					continue;
+				}
+				out.append(boundary ? Character.toUpperCase(c) : c);
+				boundary = false;
+			}
+			return out.toString();
 		}
 	}
 }

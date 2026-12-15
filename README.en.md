@@ -54,8 +54,9 @@ Download the latest build from [Releases](https://github.com/GHFoxmy/LetterCraft
   set of layout constants, and every slot (inventory and hotbar included) is drawn at its `Slot`
   coordinate, so items sit exactly in their slots with no texture seams. Hovering any slot shows the item
   tooltip.
-- **Jade support** — with Jade installed, block info shows the word of the block's item form when one
-  exists; blocks without an item form show nothing, and the mod runs fine without Jade.
+- **Jade support** — with Jade installed, block info shows the word of the block's item form in
+  UpperCamelCase (e.g. `GrassBlock`) plus its letter count; blocks without an item form show nothing,
+  and the mod runs fine without Jade.
 - **Axe mining** — both workstations are in the `minecraft:mineable/axe` tag, so axes dig faster while
   bare hands still break them and drop the contents.
 - **Creative-only items need creative mode** — bedrock, barriers, command blocks, spawn eggs and bundles
