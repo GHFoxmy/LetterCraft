@@ -91,10 +91,13 @@ public final class LettercraftCommands {
 		for (WordEntry entry : recipes) {
 			context.longestWord = Math.max(context.longestWord, entry.letterCount());
 
-			Item restored = WordTable.exactMatch(entry.word());
-			if (restored != entry.item()) {
+			WordEntry restored = WordTable.exactMatch(entry.word());
+			if (restored != entry) {
 				report.wordFailed(entry.word(),
-					"还原为 " + (restored == null ? "空" : restored.getDescriptionId()));
+					"还原为 " + (restored == null ? "空" : restored.word()));
+			}
+			if (entry.isVariant() && WordTable.variantOf(WordTable.stackFor(entry)) == null) {
+				report.wordFailed(entry.word(), "变体条目无法生成物品栈");
 			}
 
 			int sum = 0;
@@ -112,7 +115,8 @@ public final class LettercraftCommands {
 		if (WordTable.exactMatch("ELPPA") != null) {
 			report.failed("顺序校验失效：ELPPA 仍被识别");
 		}
-		if (WordTable.exactMatch(CHECK_TARGET) != Items.APPLE) {
+		WordEntry apple = WordTable.exactMatch(CHECK_TARGET);
+		if (apple == null || apple.item() != Items.APPLE) {
 			report.failed("顺序校验失效：" + CHECK_TARGET + " 无法识别");
 		}
 	}
@@ -177,7 +181,7 @@ public final class LettercraftCommands {
 
 	/** 验证创造专属标记与排除规则。 */
 	private static void checkCreativeFlags(Report report) {
-		Item[] creativeItems = {Items.SPAWNER, Items.COMMAND_BLOCK, Items.BEDROCK, Items.BARRIER,
+		Item[] creativeItems = {Items.STRUCTURE_BLOCK, Items.COMMAND_BLOCK, Items.BEDROCK, Items.BARRIER,
 			Items.DEBUG_STICK, Items.ZOMBIE_SPAWN_EGG};
 		for (Item item : creativeItems) {
 			WordEntry entry = WordTable.entry(item);
@@ -185,6 +189,16 @@ public final class LettercraftCommands {
 				report.failed("创造专属物品漏收：" + item.getDescriptionId());
 			} else if (!entry.creative()) {
 				report.failed("创造专属物品缺少标记：" + entry.word());
+			}
+		}
+		// 精准采集能挖下的物品不算创造专属：刷怪笼、虫蚀方块
+		Item[] silkTouchable = {Items.SPAWNER, Items.INFESTED_STONE, Items.INFESTED_DEEPSLATE};
+		for (Item item : silkTouchable) {
+			WordEntry entry = WordTable.entry(item);
+			if (entry == null) {
+				report.failed("精准采集可获得的物品漏收：" + item.getDescriptionId());
+			} else if (entry.creative()) {
+				report.failed("精准采集可获得的物品被误标为创造专属：" + entry.word());
 			}
 		}
 		if (WordTable.entry(Items.AIR) != null) {
@@ -196,13 +210,19 @@ public final class LettercraftCommands {
 		}
 	}
 
-	/** 验证合成权限：变体敏感物品一律拒绝，创造专属物品在没有创造模式上下文时拒绝。 */
+	/** 验证合成权限：内容无法还原的物品一律拒绝，药水与附魔书可合成，创造专属物品在没有创造模式上下文时拒绝。 */
 	private static void checkCraftRules(Report report) {
-		WordEntry potion = WordTable.entry(Items.LINGERING_POTION);
-		if (potion == null) {
-			report.failed("药水条目漏收");
-		} else if (ComposeService.denyReason(potion, null) != ComposeService.DenyReason.VARIANT) {
-			report.failed("变体敏感物品（滞留型药水）仍可合成");
+		WordEntry writtenBook = WordTable.entry(Items.WRITTEN_BOOK);
+		if (writtenBook == null) {
+			report.failed("成书条目漏收");
+		} else if (ComposeService.denyReason(writtenBook, null) != ComposeService.DenyReason.VARIANT) {
+			report.failed("内容无法还原的物品（成书）仍可合成");
+		}
+		WordEntry potion = WordTable.exactMatch("POTIONOFINVISIBILITY");
+		if (potion == null || !potion.isVariant()) {
+			report.failed("药水变体条目漏收");
+		} else if (ComposeService.denyReason(potion, null) != ComposeService.DenyReason.NONE) {
+			report.failed("药水条目仍然不可合成");
 		}
 		WordEntry bedrock = WordTable.entry(Items.BEDROCK);
 		if (bedrock == null) {

@@ -10,7 +10,10 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -19,15 +22,18 @@ import net.minecraft.world.level.Level;
 /**
  * 字母储存袋：以 26 个计数保存字母，每种字母的容量受 {@code int} 上限约束，实际使用中视为无限。
  *
+ * <p>用法与原版收纳袋一致，操作全部在物品本身上完成，没有额外的潜行组合键：</p>
  * <ul>
- *   <li>右键：取出最近存入的字母 1 个，后进先出</li>
- *   <li>潜行 + 右键：收纳背包内全部字母</li>
+ *   <li>拿在手上右键：取出一个字母，放进背包</li>
+ *   <li>在物品栏里拿起袋子后右键槽位：槽位为空则取一个字母放进该槽位，槽位是字母则把字母收进袋子</li>
+ *   <li>拿起袋子后滚动滚轮：切换下一次取出的是哪个字母</li>
  *   <li>分解台与合成台自动使用储存袋：分解产物优先入袋，合成与自动摆盘优先从袋中取用</li>
  * </ul>
  */
 public class LetterPouchItem extends Item {
 
-	private static final int TOOLTIP_SUMMARY_LENGTH = 60;
+	/** 提示里每行排几个字母，26 个字母排成 2 列 13 行，一次看全。 */
+	private static final int TOOLTIP_COLUMNS = 2;
 
 	public LetterPouchItem(Properties properties) {
 		super(properties);
@@ -40,21 +46,7 @@ public class LetterPouchItem extends Item {
 			return InteractionResultHolder.success(pouch);
 		}
 
-		if (player.isShiftKeyDown()) {
-			int stored = storeAllLetters(player);
-			if (stored > 0) {
-				PouchData.sync(player);
-				player.displayClientMessage(
-					Component.translatable("message.lettercraft.pouch_stored", stored), true);
-				level.playSound(null, player.blockPosition(), SoundEvents.BUNDLE_INSERT,
-					SoundSource.PLAYERS, 0.8F, 1.0F);
-			} else {
-				player.displayClientMessage(Component.translatable("message.lettercraft.pouch_nothing"), true);
-			}
-			return InteractionResultHolder.sidedSuccess(pouch, false);
-		}
-
-		int letter = PouchData.lastLetter(pouch);
+		int letter = PouchData.selectedLetter(pouch);
 		if (letter < 0) {
 			player.displayClientMessage(Component.translatable("message.lettercraft.pouch_empty"), true);
 			return InteractionResultHolder.sidedSuccess(pouch, false);
@@ -73,62 +65,94 @@ public class LetterPouchItem extends Item {
 		return InteractionResultHolder.sidedSuccess(pouch, false);
 	}
 
-	/**
-	 * 收纳背包中的全部字母物品，返回实际收纳的数量。
-	 * 若某个槽位的字母未能全部入袋，剩余部分保留在原槽位。
-	 */
-	private static int storeAllLetters(Player player) {
-		var inventory = player.getInventory();
-		int stored = 0;
-		for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-			ItemStack stack = inventory.getItem(slot);
-			if (stack.isEmpty()) {
-				continue;
-			}
-			int index = ModItems.letterIndex(stack.getItem());
-			if (index < 0) {
-				continue;
-			}
-			int accepted = PouchData.deposit(player, index, stack.getCount());
-			stored += accepted;
-			if (accepted >= stack.getCount()) {
-				inventory.setItem(slot, ItemStack.EMPTY);
-			} else {
-				stack.setCount(stack.getCount() - accepted);
-				inventory.setItem(slot, stack);
-			}
+	/** 光标上拿着袋子、右击槽位：空格位取一个字母出来，字母格则把字母收进去。 */
+	@Override
+	public boolean overrideStackedOnOther(ItemStack pouch, Slot slot, ClickAction action, Player player) {
+		if (pouch.getCount() != 1 || action != ClickAction.SECONDARY) {
+			return false;
 		}
-		return stored;
+		ItemStack target = slot.getItem();
+		if (target.isEmpty()) {
+			int letter = PouchData.selectedLetter(pouch);
+			if (letter < 0) {
+				return false;
+			}
+			PouchData.remove(pouch, letter, 1);
+			slot.setByPlayer(new ItemStack(ModItems.letter(letter), 1));
+			slot.setChanged();
+			player.level().playSound(null, player.blockPosition(), SoundEvents.BUNDLE_REMOVE_ONE,
+				SoundSource.PLAYERS, 0.8F, 1.0F);
+			return true;
+		}
+		return absorb(pouch, target, player);
+	}
+
+	/** 袋子在槽位里、手上拿着字母右击：字母收进袋子。 */
+	@Override
+	public boolean overrideOtherStackedOnMe(ItemStack pouch, ItemStack carried, Slot slot, ClickAction action,
+			Player player, SlotAccess access) {
+		if (pouch.getCount() != 1 || action != ClickAction.SECONDARY || carried.isEmpty()) {
+			return false;
+		}
+		if (!absorb(pouch, carried, player)) {
+			return false;
+		}
+		if (carried.isEmpty()) {
+			access.set(ItemStack.EMPTY);
+		}
+		return true;
+	}
+
+	/** 把一堆字母收进袋子，返回是否收进了至少一个。 */
+	private static boolean absorb(ItemStack pouch, ItemStack letters, Player player) {
+		int index = ModItems.letterIndex(letters.getItem());
+		if (index < 0) {
+			return false;
+		}
+		int accepted = PouchData.add(pouch, index, letters.getCount());
+		if (accepted <= 0) {
+			return false;
+		}
+		letters.shrink(accepted);
+		player.level().playSound(null, player.blockPosition(), SoundEvents.BUNDLE_INSERT,
+			SoundSource.PLAYERS, 0.8F, 1.0F);
+		return true;
 	}
 
 	@Override
 	public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
 		super.appendHoverText(stack, level, tooltip, flag);
 		int[] counts = PouchData.counts(stack);
-		int total = 0;
-		StringBuilder summary = new StringBuilder();
-		for (int i = 0; i < counts.length; i++) {
-			if (counts[i] <= 0) {
-				continue;
-			}
-			total += counts[i];
-			if (summary.length() > 0) {
-				summary.append(' ');
-			}
-			summary.append(LetterMath.letterOf(i)).append('×').append(counts[i]);
-		}
+		int total = PouchData.total(stack);
 		if (total == 0) {
-			tooltip.add(Component.translatable("tooltip.lettercraft.pouch_empty")
-				.withStyle(ChatFormatting.GRAY));
+			tooltip.add(Component.translatable("tooltip.lettercraft.pouch_empty").withStyle(ChatFormatting.GRAY));
 		} else {
 			tooltip.add(Component.translatable("tooltip.lettercraft.pouch_total", total)
 				.withStyle(ChatFormatting.GOLD));
-			String text = summary.length() > TOOLTIP_SUMMARY_LENGTH
-				? summary.substring(0, TOOLTIP_SUMMARY_LENGTH) + "…"
-				: summary.toString();
-			tooltip.add(Component.literal(text).withStyle(ChatFormatting.GRAY));
 		}
-		tooltip.add(Component.translatable("tooltip.lettercraft.pouch_use")
-			.withStyle(ChatFormatting.DARK_GRAY));
+
+		int selected = PouchData.selectedLetter(stack);
+		// 26 个字母一次全列出来，按 2 列 13 行排，空字母淡显
+		int rows = (LetterMath.LETTER_COUNT + TOOLTIP_COLUMNS - 1) / TOOLTIP_COLUMNS;
+		for (int row = 0; row < rows; row++) {
+			StringBuilder line = new StringBuilder();
+			for (int column = 0; column < TOOLTIP_COLUMNS; column++) {
+				int index = row + column * rows;
+				if (index >= LetterMath.LETTER_COUNT) {
+					continue;
+				}
+				if (column > 0) {
+					line.append("  ");
+				}
+				line.append(LetterMath.letterOf(index)).append('×').append(counts[index]);
+			}
+			tooltip.add(Component.literal(line.toString()).withStyle(ChatFormatting.GRAY));
+		}
+
+		if (selected >= 0) {
+			tooltip.add(Component.translatable("tooltip.lettercraft.pouch_selected",
+				Component.literal(String.valueOf(LetterMath.letterOf(selected)))).withStyle(ChatFormatting.YELLOW));
+		}
+		tooltip.add(Component.translatable("tooltip.lettercraft.pouch_use").withStyle(ChatFormatting.DARK_GRAY));
 	}
 }

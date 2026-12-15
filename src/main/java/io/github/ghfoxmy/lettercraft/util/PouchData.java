@@ -21,6 +21,7 @@ public final class PouchData {
 
 	private static final String TAG_COUNTS = "Letters";
 	private static final String TAG_ORDER = "Order";
+	private static final String TAG_SELECT = "Select";
 
 	private PouchData() {
 	}
@@ -83,7 +84,82 @@ public final class PouchData {
 			order = without(order, letter);
 		}
 		write(pouch, counts, order);
+		// 选中的字母取空了就交还自动顺序，避免下次仍指向空位
+		if (counts[letter] == 0 && selected(pouch) == letter) {
+			writeSelect(pouch, -1);
+		}
 		return taken;
+	}
+
+	/** 当前选中的字母下标（滚轮切换的那个），未选中返回 -1。 */
+	public static int selected(ItemStack pouch) {
+		CompoundTag tag = tagOrNull(pouch);
+		if (tag == null || !tag.contains(TAG_SELECT)) {
+			return -1;
+		}
+		int value = tag.getInt(TAG_SELECT);
+		return isValidLetter(value) ? value : -1;
+	}
+
+	/**
+	 * 下一次取出时会给出的字母：优先用滚轮选中的字母，选中的没有存货时回退到后进先出。
+	 *
+	 * @return 字母下标；空袋返回 -1
+	 */
+	public static int selectedLetter(ItemStack pouch) {
+		int chosen = selected(pouch);
+		int[] counts = counts(pouch);
+		if (isValidLetter(chosen) && counts[chosen] > 0) {
+			return chosen;
+		}
+		return lastLetter(pouch);
+	}
+
+	/**
+	 * 在「有存货的字母」之间循环切换选中的字母。
+	 *
+	 * @param step 1 向后、-1 向前
+	 * @return 切换后的字母下标；袋中无字母时返回 -1
+	 */
+	public static int cycleSelected(ItemStack pouch, int step) {
+		int[] counts = counts(pouch);
+		List<Integer> available = new ArrayList<>();
+		for (int i = 0; i < LETTER_COUNT; i++) {
+			if (counts[i] > 0) {
+				available.add(i);
+			}
+		}
+		if (available.isEmpty()) {
+			return -1;
+		}
+		int current = selected(pouch);
+		int position = available.indexOf(current);
+		if (position < 0) {
+			// 还没选过：从「下一个会取出的字母」出发，滚一下即换到相邻的那种
+			position = available.indexOf(selectedLetter(pouch));
+			if (position < 0) {
+				position = 0;
+			}
+		} else {
+			position = (position + step + available.size()) % available.size();
+		}
+		int next = available.get(position);
+		writeSelect(pouch, next);
+		return next;
+	}
+
+	/** 直接指定选中的字母，-1 表示交还自动顺序。 */
+	public static void select(ItemStack pouch, int letter) {
+		writeSelect(pouch, isValidLetter(letter) ? letter : -1);
+	}
+
+	private static void writeSelect(ItemStack pouch, int letter) {
+		CompoundTag tag = pouch.getOrCreateTag();
+		if (letter < 0) {
+			tag.remove(TAG_SELECT);
+		} else {
+			tag.putInt(TAG_SELECT, letter);
+		}
 	}
 
 	/** 返回最近存入且仍有存货的字母下标，空袋子返回 -1。 */

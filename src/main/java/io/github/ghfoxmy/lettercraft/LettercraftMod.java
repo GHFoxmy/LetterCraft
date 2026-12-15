@@ -1,6 +1,7 @@
 package io.github.ghfoxmy.lettercraft;
 
 import io.github.ghfoxmy.lettercraft.common.LettercraftConfig;
+import io.github.ghfoxmy.lettercraft.network.ModNetwork;
 import io.github.ghfoxmy.lettercraft.registry.ModBlockEntities;
 import io.github.ghfoxmy.lettercraft.registry.ModBlocks;
 import io.github.ghfoxmy.lettercraft.registry.ModItems;
@@ -34,6 +35,7 @@ public class LettercraftMod {
 		ModBlockEntities.register(modBus);
 		ModMenus.register(modBus);
 		ModTabs.register(modBus);
+		ModNetwork.register();
 
 		MinecraftForge.EVENT_BUS.register(new TooltipHandler());
 		LOGGER.info("LetterCraft 已加载：26 个字母物品与 2 个工作台");

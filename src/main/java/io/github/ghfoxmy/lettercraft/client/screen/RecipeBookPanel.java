@@ -167,12 +167,21 @@ public final class RecipeBookPanel {
 			}
 			base = categories.isEmpty() ? List.of() : WordTable.indexesOf(categories.get(this.tab));
 		}
+		// 当前游戏模式下根本合不出来的条目（创造专属、内容无法还原）不列出来，
+		// 免得玩家照着摆盘再被拒；创造模式或配置放开时照常显示。
+		List<Integer> visible = new ArrayList<>(base.size());
+		for (int index : base) {
+			WordEntry entry = WordTable.recipeAt(index);
+			if (entry != null && ComposeService.craftAllowed(entry, player)) {
+				visible.add(index);
+			}
+		}
 		if (!this.craftableOnly) {
-			return base;
+			return visible;
 		}
 		int[] owned = player == null ? new int[LetterMath.LETTER_COUNT] : ComposeService.countLetters(player);
 		List<Integer> filtered = new ArrayList<>();
-		for (int index : base) {
+		for (int index : visible) {
 			WordEntry entry = WordTable.recipeAt(index);
 			if (entry != null && craftable(entry, owned, player)) {
 				filtered.add(index);
@@ -226,7 +235,7 @@ public final class RecipeBookPanel {
 	private static String displayName(int index) {
 		return DISPLAY_NAMES.computeIfAbsent(index, key -> {
 			WordEntry entry = WordTable.recipeAt(key);
-			return entry == null ? "" : new ItemStack(entry.item()).getHoverName().getString()
+			return entry == null ? "" : WordTable.stackFor(entry).getHoverName().getString()
 				.toLowerCase(Locale.ROOT);
 		});
 	}
@@ -332,7 +341,7 @@ public final class RecipeBookPanel {
 			graphics.fill(x, y, x + CELL, y + CELL, 0xFFE8DCC0);
 			graphics.fill(x, y, x + CELL, y + 1, 0xFFCDBB96);
 			graphics.fill(x, y, x + 1, y + CELL, 0xFFCDBB96);
-			graphics.renderItem(new ItemStack(entry.item()), x + 2, y + 2);
+			graphics.renderItem(WordTable.stackFor(entry), x + 2, y + 2);
 			if (craftable) {
 				border(graphics, x, y, CELL, CELL, CRAFTABLE);
 			} else {
@@ -375,7 +384,7 @@ public final class RecipeBookPanel {
 			WordEntry entry = WordTable.recipeAt(hoveredRecipe);
 			if (entry != null) {
 				List<Component> lines = new ArrayList<>();
-				lines.add(new ItemStack(entry.item()).getHoverName());
+				lines.add(WordTable.stackFor(entry).getHoverName());
 				lines.add(Component.translatable("gui.lettercraft.book_word", entry.name())
 					.withStyle(ChatFormatting.GOLD));
 				lines.add(Component.translatable("gui.lettercraft.book_meta", entry.categoryZh(),

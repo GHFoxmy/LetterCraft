@@ -29,16 +29,16 @@ public final class ComposeService {
 	private static final int MAX_BATCHES = 64;
 
 	/**
-	 * 只能靠数据组件区分内容、无法用字母还原出具体变体的物品。
+	 * 内容无法用字母还原的物品。
 	 *
-	 * <p>药水、附魔书、成书这类物品的价值全在数据组件里：只按物品类型合成出来的是空壳，
-	 * 例如没有效果的「不可合成的滞留型药水」或没有内容的成书。因此这类条目只允许分解，
-	 * 不允许合成。</p>
+	 * <p>成书、已填地图、烟花火箭与烟花之星的内容是玩家自己写的地图、写下的文字或颜色组合，
+	 * 没有任何官方名可以还原，拼出来只会是空壳，因此这类条目只允许分解，不允许合成。</p>
+	 *
+	 * <p>药水与附魔书不在此列：它们按具体种类拆成了独立词条（见 {@code words.json} 的
+	 * {@code variant_type}），拼得出「是哪种药水、哪条附魔」，只是强度随机。</p>
 	 */
 	private static final Set<Item> VARIANT_SENSITIVE = Set.of(
-		Items.POTION, Items.SPLASH_POTION, Items.LINGERING_POTION, Items.TIPPED_ARROW,
-		Items.ENCHANTED_BOOK, Items.WRITTEN_BOOK, Items.FILLED_MAP,
-		Items.FIREWORK_ROCKET, Items.FIREWORK_STAR);
+		Items.WRITTEN_BOOK, Items.FILLED_MAP, Items.FIREWORK_ROCKET, Items.FIREWORK_STAR);
 
 	/** 合成被拒绝的原因。 */
 	public enum DenyReason {
@@ -67,13 +67,12 @@ public final class ComposeService {
 	 * @return 匹配到的物品；无法合成时返回 {@link ItemStack#EMPTY}
 	 */
 	public static ItemStack preview(Container input, int slots) {
-		Item item = matchedItem(LetterMath.sequence(input, slots));
-		return item == null ? ItemStack.EMPTY : new ItemStack(item);
+		return WordTable.stackFor(matchedEntry(LetterMath.sequence(input, slots)));
 	}
 
 	/** 还能合成几次：取所有非空字母槽中最小的堆叠数；无法合成时为 0。 */
 	public static int craftsAvailable(Container input, int slots) {
-		if (matchedItem(LetterMath.sequence(input, slots)) == null) {
+		if (matchedEntry(LetterMath.sequence(input, slots)) == null) {
 			return 0;
 		}
 		int available = Integer.MAX_VALUE;
@@ -89,14 +88,15 @@ public final class ComposeService {
 	/**
 	 * 一次合成到上限时可产出的份数：取字母槽可支持次数与成果槽剩余容量的较小值。
 	 *
-	 * <p>拼写无匹配、成果槽被别的物品占用或已满时返回 0。</p>
+	 * <p>拼写无匹配、成果槽被别的物品占用或已满时返回 0。药水与附魔书的实际产物带随机变体，
+	 * 因此这里按默认变体估算，界面只用于显示次数。</p>
 	 */
 	public static int craftTimes(Container container, int inputSlots, int outputSlot) {
-		Item matched = matchedItem(LetterMath.sequence(container, inputSlots));
-		if (matched == null) {
+		WordEntry entry = matchedEntry(LetterMath.sequence(container, inputSlots));
+		if (entry == null) {
 			return 0;
 		}
-		ItemStack result = new ItemStack(matched);
+		ItemStack result = WordTable.stackFor(entry);
 		ItemStack output = container.getItem(outputSlot);
 		if (!output.isEmpty()
 			&& (!ItemStack.isSameItemSameTags(output, result) || output.getCount() >= output.getMaxStackSize())) {
@@ -104,7 +104,7 @@ public final class ComposeService {
 		}
 		int capacity = output.isEmpty()
 			? result.getMaxStackSize()
-			: output.getMaxStackSize() - output.getCount();
+			: result.getMaxStackSize() - output.getCount();
 		return Math.min(craftsAvailable(container, inputSlots), capacity);
 	}
 
@@ -132,19 +132,20 @@ public final class ComposeService {
 			return false;
 		}
 
-		Item matched = matchedItem(letters);
-		if (matched == null) {
+		WordEntry entry = matchedEntry(letters);
+		if (entry == null) {
 			player.displayClientMessage(Component.translatable("message.lettercraft.no_match", letters), true);
 			return false;
 		}
-		ItemStack result = new ItemStack(matched);
 
-		DenyReason denial = denyReason(WordTable.entry(result.getItem()), player);
+		DenyReason denial = denyReason(entry, player);
 		if (denial != DenyReason.NONE) {
 			player.displayClientMessage(Component.translatable(denialKey(denial)), true);
 			return false;
 		}
 
+		// 药水与附魔书的强度在这里掷一次骰子：同一批产物完全相同，可正常堆叠
+		ItemStack result = WordTable.stackFor(entry, player.getRandom());
 		ItemStack output = container.getItem(outputSlot);
 		if (!output.isEmpty()
 			&& (!ItemStack.isSameItemSameTags(output, result) || output.getCount() >= output.getMaxStackSize())) {
@@ -152,7 +153,10 @@ public final class ComposeService {
 			return false;
 		}
 
-		int times = Math.min(Math.max(1, wanted), craftTimes(container, inputSlots, outputSlot));
+		int capacity = output.isEmpty()
+			? result.getMaxStackSize()
+			: result.getMaxStackSize() - output.getCount();
+		int times = Math.min(Math.min(Math.max(1, wanted), craftsAvailable(container, inputSlots)), capacity);
 		if (times <= 0) {
 			player.displayClientMessage(Component.translatable("message.lettercraft.output_blocked"), true);
 			return false;
@@ -166,7 +170,8 @@ public final class ComposeService {
 			}
 		}
 		if (output.isEmpty()) {
-			container.setItem(outputSlot, new ItemStack(matched, times));
+			result.setCount(times);
+			container.setItem(outputSlot, result);
 		} else {
 			output.grow(times);
 			container.setChanged();
@@ -371,12 +376,12 @@ public final class ComposeService {
 	}
 
 	/**
-	 * 将槽位拼接结果解析为物品。
+	 * 将槽位拼接结果解析为词表记录。
 	 *
-	 * @return 匹配到的物品；长度不足或无对应记录时返回 {@code null}
+	 * @return 匹配到的记录；长度不足或无对应记录时返回 {@code null}
 	 */
 	@Nullable
-	private static Item matchedItem(@Nullable String letters) {
+	private static WordEntry matchedEntry(@Nullable String letters) {
 		if (letters == null || letters.length() < MIN_WORD_LENGTH) {
 			return null;
 		}

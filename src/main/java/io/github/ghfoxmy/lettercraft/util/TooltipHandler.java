@@ -15,7 +15,7 @@ public class TooltipHandler {
 	@SubscribeEvent
 	public void onItemTooltip(ItemTooltipEvent event) {
 		ItemStack stack = event.getItemStack();
-		WordEntry entry = WordTable.entry(stack.getItem());
+		WordEntry entry = WordTable.entry(stack);
 		if (entry == null) {
 			return;
 		}

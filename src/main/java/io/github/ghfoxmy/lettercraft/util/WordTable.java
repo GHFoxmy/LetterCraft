@@ -16,8 +16,15 @@ import java.util.Locale;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /**
@@ -39,9 +46,13 @@ public final class WordTable {
 	/** 有序配方列表，顺序即配方书中的显示顺序。 */
 	private static final List<WordEntry> ENTRIES = new ArrayList<>();
 	private static final Map<Item, WordEntry> BY_ITEM = new LinkedHashMap<>();
+	private static final Map<String, WordEntry> BY_VARIANT = new LinkedHashMap<>();
 	private static final Map<String, WordEntry> BY_WORD = new LinkedHashMap<>();
 	private static final Map<String, String> CATEGORY_LABELS = new LinkedHashMap<>();
 	private static final Map<String, List<Integer>> BY_CATEGORY = new LinkedHashMap<>();
+
+	/** 药水的官方强度前缀：同一显示名的延长、强化版共用一条记录，合成时随机取其一。 */
+	private static final String[] POTION_STRENGTHS = {"", "long_", "strong_"};
 
 	private static boolean loaded = false;
 
@@ -75,11 +86,17 @@ public final class WordTable {
 				// 同名物品以别名形式挂在主记录上：每个物品都能分解出同一单词，配方书中只占一条。
 				for (String alias : readAliases(json)) {
 					Item aliased = ForgeRegistries.ITEMS.getValue(new ResourceLocation(alias));
-					if (aliased != null) {
+					if (aliased != null && !entry.isVariant()) {
 						BY_ITEM.put(aliased, entry);
 					}
 				}
-				BY_ITEM.put(entry.item(), entry);
+				if (entry.isVariant()) {
+					for (String variant : entry.variants()) {
+						BY_VARIANT.put(variantKey(entry.item(), variant), entry);
+					}
+				} else {
+					BY_ITEM.put(entry.item(), entry);
+				}
 				BY_WORD.put(entry.word(), entry);
 				longest = Math.max(longest, entry.letterCount());
 				CATEGORY_LABELS.putIfAbsent(entry.category(), entry.categoryZh());
@@ -124,7 +141,21 @@ public final class WordTable {
 		}
 		String categoryZh = json.has("category_zh") ? json.get("category_zh").getAsString() : "";
 		boolean creative = json.has("creative") && json.get("creative").getAsBoolean();
-		return new WordEntry(item, name, word, json.get("category").getAsString(), categoryZh, creative);
+		String variantType = json.has("variant_type") ? json.get("variant_type").getAsString() : null;
+		List<String> variants = new ArrayList<>();
+		if (json.has("variants")) {
+			for (JsonElement element : json.getAsJsonArray("variants")) {
+				variants.add(element.getAsString());
+			}
+		}
+		return new WordEntry(item, name, word, json.get("category").getAsString(), categoryZh, creative,
+			variantType, variants);
+	}
+
+	/** 变体索引键：物品注册名 + 变体标识。 */
+	private static String variantKey(Item item, String variant) {
+		ResourceLocation id = ForgeRegistries.ITEMS.getKey(item);
+		return (id == null ? "minecraft:air" : id.toString()) + "#" + variant;
 	}
 
 	/** 全部配方，顺序与 {@code words.json} 一致。 */
@@ -165,10 +196,10 @@ public final class WordTable {
 		return ENTRIES.size();
 	}
 
-	/** 可分解的物品数量，包含同名物品的别名，因此大于配方条数。 */
+	/** 可分解的物品数量，包含同名物品的别名与药水、附魔书的变体，因此大于配方条数。 */
 	public static int itemCount() {
 		load();
-		return BY_ITEM.size();
+		return BY_ITEM.size() + BY_VARIANT.size();
 	}
 
 	/** 标记为创造专属的配方条数。 */
@@ -189,6 +220,115 @@ public final class WordTable {
 		return BY_ITEM.get(item);
 	}
 
+	/**
+	 * 按物品栈取词表记录：药水与附魔书先按数据组件里的具体种类匹配，再回退到物品级记录。
+	 *
+	 * @return 匹配到的记录；未收录时返回 {@code null}
+	 */
+	@Nullable
+	public static WordEntry entry(ItemStack stack) {
+		load();
+		String variant = variantOf(stack);
+		if (variant != null) {
+			WordEntry entry = BY_VARIANT.get(variantKey(stack.getItem(), variant));
+			if (entry != null) {
+				return entry;
+			}
+		}
+		return BY_ITEM.get(stack.getItem());
+	}
+
+	/** 读出物品栈的具体变体标识：药水取药水注册名，附魔书取首条附魔注册名。 */
+	@Nullable
+	public static String variantOf(ItemStack stack) {
+		if (stack.isEmpty()) {
+			return null;
+		}
+		if (stack.is(Items.POTION) || stack.is(Items.SPLASH_POTION) || stack.is(Items.LINGERING_POTION)
+			|| stack.is(Items.TIPPED_ARROW)) {
+			ResourceLocation id = ForgeRegistries.POTIONS.getKey(PotionUtils.getPotion(stack));
+			return id == null ? null : id.getPath();
+		}
+		if (stack.is(Items.ENCHANTED_BOOK)) {
+			var enchantments = EnchantedBookItem.getEnchantments(stack);
+			if (!enchantments.isEmpty()) {
+				String id = enchantments.getCompound(0).getString("id");
+				ResourceLocation key = ResourceLocation.tryParse(id);
+				return key == null ? null : key.getPath();
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * 按记录生成物品栈，用于配方书图标与工具提示，取该条目的默认变体。
+	 *
+	 * @return 对应物品栈；记录为空时返回 {@link ItemStack#EMPTY}
+	 */
+	public static ItemStack stackFor(@Nullable WordEntry entry) {
+		return entry == null ? ItemStack.EMPTY : stackFor(entry, null);
+	}
+
+	/**
+	 * 按记录生成物品栈；变体条目在官方强度之间随机，附魔书随机取一档等级。
+	 *
+	 * <p>药水与附魔书只拼得出「是哪一种」，拼不出具体强度，因此等级与时长随机是刻意的设计。</p>
+	 *
+	 * @param entry  词表记录
+	 * @param random 随机源；{@code null} 表示取默认变体（图标用）
+	 */
+	public static ItemStack stackFor(@Nullable WordEntry entry, @Nullable RandomSource random) {
+		if (entry == null) {
+			return ItemStack.EMPTY;
+		}
+		ItemStack stack = new ItemStack(entry.item());
+		if (!entry.isVariant()) {
+			return stack;
+		}
+		String type = entry.variantType();
+		if ("potion".equals(type)) {
+			Potion potion = random == null ? potionById(entry.primaryVariant()) : randomPotion(entry, random);
+			if (potion != null) {
+				PotionUtils.setPotion(stack, potion);
+			}
+			return stack;
+		}
+		if ("enchantment".equals(type)) {
+			Enchantment enchantment = ForgeRegistries.ENCHANTMENTS
+				.getValue(new ResourceLocation("minecraft:" + entry.primaryVariant()));
+			if (enchantment != null) {
+				int level = random == null ? Math.max(1, enchantment.getMaxLevel())
+					: 1 + random.nextInt(Math.max(1, enchantment.getMaxLevel()));
+				EnchantedBookItem.addEnchantment(stack, new EnchantmentInstance(enchantment, level));
+			}
+		}
+		return stack;
+	}
+
+	@Nullable
+	private static Potion potionById(String id) {
+		Potion potion = ForgeRegistries.POTIONS.getValue(new ResourceLocation("minecraft:" + id));
+		return potion == null ? null : potion;
+	}
+
+	/** 在同一显示名的官方强度（普通 / 延长 / 强化）之间随机，等级与时长因此浮动。 */
+	@Nullable
+	private static Potion randomPotion(WordEntry entry, RandomSource random) {
+		List<Potion> candidates = new ArrayList<>(POTION_STRENGTHS.length);
+		for (String base : entry.variants()) {
+			for (String strength : POTION_STRENGTHS) {
+				Potion potion = potionById(strength + base);
+				if (potion != null) {
+					candidates.add(potion);
+				}
+			}
+		}
+		if (candidates.isEmpty()) {
+			return null;
+		}
+		return candidates.get(random.nextInt(candidates.size()));
+	}
+
 	/** 物品的官方英文名，例如 {@code "Enchanted Golden Apple"}；未收录时返回 {@code null}。 */
 	@Nullable
 	public static String displayName(Item item) {
@@ -204,30 +344,36 @@ public final class WordTable {
 	}
 
 	/**
-	 * 按顺序拼出的字母序列对应的物品，顺序必须完全一致。
+	 * 按顺序拼出的字母序列对应的记录，顺序必须完全一致。
 	 *
-	 * @return 匹配到的物品；无对应记录时返回 {@code null}
+	 * @return 匹配到的记录；无对应记录时返回 {@code null}
 	 */
 	@Nullable
-	public static Item exactMatch(String sequence) {
+	public static WordEntry exactMatch(String sequence) {
 		load();
-		WordEntry entry = BY_WORD.get(LetterMath.normalize(sequence));
-		return entry == null ? null : entry.item();
+		return BY_WORD.get(LetterMath.normalize(sequence));
 	}
 
 	/**
-	 * 分解使用的单词：优先取词表记录，未收录时退化为物品显示名。
+	 * 分解使用的单词：优先取词表记录（药水与附魔书按具体种类匹配），未收录时退化为物品显示名。
 	 *
 	 * @return 可用于分解的单词；显示名归一化后长度不合法时返回 {@code null}
 	 */
 	@Nullable
 	public static String decompositionWord(ItemStack stack) {
-		String word = wordFor(stack.getItem());
-		if (word != null) {
-			return word;
+		WordEntry entry = entry(stack);
+		if (entry != null) {
+			return entry.word();
 		}
 		String fallback = LetterMath.normalize(stack.getHoverName().getString());
 		return fallback.length() >= MIN_WORD_LENGTH && fallback.length() <= MAX_WORD_LENGTH ? fallback : null;
+	}
+
+	/** 物品栈对应的单词，例如 {@code "POTIONOFINVISIBILITY"}；未收录时返回 {@code null}。 */
+	@Nullable
+	public static String wordOf(ItemStack stack) {
+		WordEntry entry = entry(stack);
+		return entry == null ? null : entry.word();
 	}
 
 	/** 各分类的配方条数，供自检命令输出。 */

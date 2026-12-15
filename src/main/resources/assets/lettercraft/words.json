@@ -1,5 +1,5 @@
 {
- "format": 1,
+ "format": 2,
  "source": "Minecraft 1.20.1 en_us.json + Items 注册表",
  "entries": [
   {
@@ -435,15 +435,6 @@
    "aliases": []
   },
   {
-   "item": "minecraft:potion",
-   "name": "Potion",
-   "word": "POTION",
-   "category": "potion",
-   "category_zh": "药品",
-   "creative": false,
-   "aliases": []
-  },
-  {
    "item": "minecraft:glass_bottle",
    "name": "Glass Bottle",
    "word": "GLASSBOTTLE",
@@ -534,12 +525,831 @@
    "aliases": []
   },
   {
-   "item": "minecraft:splash_potion",
-   "name": "Splash Potion",
-   "word": "SPLASHPOTION",
+   "item": "minecraft:phantom_membrane",
+   "name": "Phantom Membrane",
+   "word": "PHANTOMMEMBRANE",
    "category": "potion",
    "category_zh": "药品",
    "creative": false,
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Awkward Potion",
+   "word": "AWKWARDPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "awkward"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Fire Resistance",
+   "word": "POTIONOFFIRERESISTANCE",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "fire_resistance"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Harming",
+   "word": "POTIONOFHARMING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "harming"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Healing",
+   "word": "POTIONOFHEALING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "healing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Invisibility",
+   "word": "POTIONOFINVISIBILITY",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "invisibility"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Leaping",
+   "word": "POTIONOFLEAPING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "leaping"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Levitation",
+   "word": "POTIONOFLEVITATION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "levitation"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Luck",
+   "word": "POTIONOFLUCK",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "luck"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Mundane Potion",
+   "word": "MUNDANEPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "mundane"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Night Vision",
+   "word": "POTIONOFNIGHTVISION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "night_vision"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Poison",
+   "word": "POTIONOFPOISON",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "poison"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Regeneration",
+   "word": "POTIONOFREGENERATION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "regeneration"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Slow Falling",
+   "word": "POTIONOFSLOWFALLING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "slow_falling"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Slowness",
+   "word": "POTIONOFSLOWNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "slowness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Strength",
+   "word": "POTIONOFSTRENGTH",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "strength"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Swiftness",
+   "word": "POTIONOFSWIFTNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "swiftness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Thick Potion",
+   "word": "THICKPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "thick"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of the Turtle Master",
+   "word": "POTIONOFTHETURTLEMASTER",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "turtle_master"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Water Bottle",
+   "word": "WATERBOTTLE",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "water"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Water Breathing",
+   "word": "POTIONOFWATERBREATHING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "water_breathing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:potion",
+   "name": "Potion of Weakness",
+   "word": "POTIONOFWEAKNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "weakness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Awkward Splash Potion",
+   "word": "AWKWARDSPLASHPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "awkward"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Fire Resistance",
+   "word": "SPLASHPOTIONOFFIRERESISTANCE",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "fire_resistance"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Harming",
+   "word": "SPLASHPOTIONOFHARMING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "harming"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Healing",
+   "word": "SPLASHPOTIONOFHEALING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "healing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Invisibility",
+   "word": "SPLASHPOTIONOFINVISIBILITY",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "invisibility"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Leaping",
+   "word": "SPLASHPOTIONOFLEAPING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "leaping"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Levitation",
+   "word": "SPLASHPOTIONOFLEVITATION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "levitation"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Luck",
+   "word": "SPLASHPOTIONOFLUCK",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "luck"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Mundane Splash Potion",
+   "word": "MUNDANESPLASHPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "mundane"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Night Vision",
+   "word": "SPLASHPOTIONOFNIGHTVISION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "night_vision"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Poison",
+   "word": "SPLASHPOTIONOFPOISON",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "poison"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Regeneration",
+   "word": "SPLASHPOTIONOFREGENERATION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "regeneration"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Slow Falling",
+   "word": "SPLASHPOTIONOFSLOWFALLING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "slow_falling"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Slowness",
+   "word": "SPLASHPOTIONOFSLOWNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "slowness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Strength",
+   "word": "SPLASHPOTIONOFSTRENGTH",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "strength"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Swiftness",
+   "word": "SPLASHPOTIONOFSWIFTNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "swiftness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Thick Splash Potion",
+   "word": "THICKSPLASHPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "thick"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of the Turtle Master",
+   "word": "SPLASHPOTIONOFTHETURTLEMASTER",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "turtle_master"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Water Bottle",
+   "word": "SPLASHWATERBOTTLE",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "water"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Water Breathing",
+   "word": "SPLASHPOTIONOFWATERBREATHING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "water_breathing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:splash_potion",
+   "name": "Splash Potion of Weakness",
+   "word": "SPLASHPOTIONOFWEAKNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "weakness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Awkward Lingering Potion",
+   "word": "AWKWARDLINGERINGPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "awkward"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Fire Resistance",
+   "word": "LINGERINGPOTIONOFFIRERESISTANCE",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "fire_resistance"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Harming",
+   "word": "LINGERINGPOTIONOFHARMING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "harming"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Healing",
+   "word": "LINGERINGPOTIONOFHEALING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "healing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Invisibility",
+   "word": "LINGERINGPOTIONOFINVISIBILITY",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "invisibility"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Leaping",
+   "word": "LINGERINGPOTIONOFLEAPING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "leaping"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Levitation",
+   "word": "LINGERINGPOTIONOFLEVITATION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "levitation"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Luck",
+   "word": "LINGERINGPOTIONOFLUCK",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "luck"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Mundane Lingering Potion",
+   "word": "MUNDANELINGERINGPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "mundane"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Night Vision",
+   "word": "LINGERINGPOTIONOFNIGHTVISION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "night_vision"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Poison",
+   "word": "LINGERINGPOTIONOFPOISON",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "poison"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Regeneration",
+   "word": "LINGERINGPOTIONOFREGENERATION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "regeneration"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Slow Falling",
+   "word": "LINGERINGPOTIONOFSLOWFALLING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "slow_falling"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Slowness",
+   "word": "LINGERINGPOTIONOFSLOWNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "slowness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Strength",
+   "word": "LINGERINGPOTIONOFSTRENGTH",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "strength"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Swiftness",
+   "word": "LINGERINGPOTIONOFSWIFTNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "swiftness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Thick Lingering Potion",
+   "word": "THICKLINGERINGPOTION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "thick"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of the Turtle Master",
+   "word": "LINGERINGPOTIONOFTHETURTLEMASTER",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "turtle_master"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Water Bottle",
+   "word": "LINGERINGWATERBOTTLE",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "water"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Water Breathing",
+   "word": "LINGERINGPOTIONOFWATERBREATHING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "water_breathing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:lingering_potion",
+   "name": "Lingering Potion of Weakness",
+   "word": "LINGERINGPOTIONOFWEAKNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "weakness"
+   ],
    "aliases": []
   },
   {
@@ -549,24 +1359,246 @@
    "category": "potion",
    "category_zh": "药品",
    "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "awkward",
+    "mundane",
+    "thick"
+   ],
    "aliases": []
   },
   {
-   "item": "minecraft:lingering_potion",
-   "name": "Lingering Potion",
-   "word": "LINGERINGPOTION",
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Fire Resistance",
+   "word": "ARROWOFFIRERESISTANCE",
    "category": "potion",
    "category_zh": "药品",
    "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "fire_resistance"
+   ],
    "aliases": []
   },
   {
-   "item": "minecraft:phantom_membrane",
-   "name": "Phantom Membrane",
-   "word": "PHANTOMMEMBRANE",
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Harming",
+   "word": "ARROWOFHARMING",
    "category": "potion",
    "category_zh": "药品",
    "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "harming"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Healing",
+   "word": "ARROWOFHEALING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "healing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Invisibility",
+   "word": "ARROWOFINVISIBILITY",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "invisibility"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Leaping",
+   "word": "ARROWOFLEAPING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "leaping"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Levitation",
+   "word": "ARROWOFLEVITATION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "levitation"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Luck",
+   "word": "ARROWOFLUCK",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "luck"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Night Vision",
+   "word": "ARROWOFNIGHTVISION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "night_vision"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Poison",
+   "word": "ARROWOFPOISON",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "poison"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Regeneration",
+   "word": "ARROWOFREGENERATION",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "regeneration"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Slow Falling",
+   "word": "ARROWOFSLOWFALLING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "slow_falling"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Slowness",
+   "word": "ARROWOFSLOWNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "slowness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Strength",
+   "word": "ARROWOFSTRENGTH",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "strength"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Swiftness",
+   "word": "ARROWOFSWIFTNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "swiftness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of the Turtle Master",
+   "word": "ARROWOFTHETURTLEMASTER",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "turtle_master"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Splashing",
+   "word": "ARROWOFSPLASHING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "water"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Water Breathing",
+   "word": "ARROWOFWATERBREATHING",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "water_breathing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:tipped_arrow",
+   "name": "Arrow of Weakness",
+   "word": "ARROWOFWEAKNESS",
+   "category": "potion",
+   "category_zh": "药品",
+   "creative": false,
+   "variant_type": "potion",
+   "variants": [
+    "weakness"
+   ],
    "aliases": []
   },
   {
@@ -3423,15 +4455,6 @@
    "aliases": []
   },
   {
-   "item": "minecraft:enchanted_book",
-   "name": "Enchanted Book",
-   "word": "ENCHANTEDBOOK",
-   "category": "material",
-   "category_zh": "材料",
-   "creative": false,
-   "aliases": []
-  },
-  {
    "item": "minecraft:nether_brick",
    "name": "Nether Brick",
    "word": "NETHERBRICK",
@@ -3964,6 +4987,513 @@
    "category": "material",
    "category_zh": "材料",
    "creative": false,
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Aqua Affinity Enchanted Book",
+   "word": "AQUAAFFINITYENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "aqua_affinity"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Bane of Arthropods Enchanted Book",
+   "word": "BANEOFARTHROPODSENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "bane_of_arthropods"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Curse of Binding Enchanted Book",
+   "word": "CURSEOFBINDINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "binding_curse"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Blast Protection Enchanted Book",
+   "word": "BLASTPROTECTIONENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "blast_protection"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Channeling Enchanted Book",
+   "word": "CHANNELINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "channeling"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Depth Strider Enchanted Book",
+   "word": "DEPTHSTRIDERENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "depth_strider"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Efficiency Enchanted Book",
+   "word": "EFFICIENCYENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "efficiency"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Feather Falling Enchanted Book",
+   "word": "FEATHERFALLINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "feather_falling"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Fire Aspect Enchanted Book",
+   "word": "FIREASPECTENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "fire_aspect"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Fire Protection Enchanted Book",
+   "word": "FIREPROTECTIONENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "fire_protection"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Flame Enchanted Book",
+   "word": "FLAMEENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "flame"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Fortune Enchanted Book",
+   "word": "FORTUNEENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "fortune"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Frost Walker Enchanted Book",
+   "word": "FROSTWALKERENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "frost_walker"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Impaling Enchanted Book",
+   "word": "IMPALINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "impaling"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Infinity Enchanted Book",
+   "word": "INFINITYENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "infinity"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Knockback Enchanted Book",
+   "word": "KNOCKBACKENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "knockback"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Looting Enchanted Book",
+   "word": "LOOTINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "looting"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Loyalty Enchanted Book",
+   "word": "LOYALTYENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "loyalty"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Luck of the Sea Enchanted Book",
+   "word": "LUCKOFTHESEAENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "luck_of_the_sea"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Lure Enchanted Book",
+   "word": "LUREENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "lure"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Mending Enchanted Book",
+   "word": "MENDINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "mending"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Multishot Enchanted Book",
+   "word": "MULTISHOTENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "multishot"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Piercing Enchanted Book",
+   "word": "PIERCINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "piercing"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Power Enchanted Book",
+   "word": "POWERENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "power"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Projectile Protection Enchanted Book",
+   "word": "PROJECTILEPROTECTIONENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "projectile_protection"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Protection Enchanted Book",
+   "word": "PROTECTIONENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "protection"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Punch Enchanted Book",
+   "word": "PUNCHENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "punch"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Quick Charge Enchanted Book",
+   "word": "QUICKCHARGEENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "quick_charge"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Respiration Enchanted Book",
+   "word": "RESPIRATIONENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "respiration"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Riptide Enchanted Book",
+   "word": "RIPTIDEENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "riptide"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Sharpness Enchanted Book",
+   "word": "SHARPNESSENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "sharpness"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Silk Touch Enchanted Book",
+   "word": "SILKTOUCHENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "silk_touch"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Smite Enchanted Book",
+   "word": "SMITEENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "smite"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Soul Speed Enchanted Book",
+   "word": "SOULSPEEDENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "soul_speed"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Sweeping Edge Enchanted Book",
+   "word": "SWEEPINGEDGEENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "sweeping"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Swift Sneak Enchanted Book",
+   "word": "SWIFTSNEAKENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "swift_sneak"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Thorns Enchanted Book",
+   "word": "THORNSENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "thorns"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Unbreaking Enchanted Book",
+   "word": "UNBREAKINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "unbreaking"
+   ],
+   "aliases": []
+  },
+  {
+   "item": "minecraft:enchanted_book",
+   "name": "Curse of Vanishing Enchanted Book",
+   "word": "CURSEOFVANISHINGENCHANTEDBOOK",
+   "category": "material",
+   "category_zh": "材料",
+   "creative": false,
+   "variant_type": "enchantment",
+   "variants": [
+    "vanishing_curse"
+   ],
    "aliases": []
   },
   {
@@ -6438,7 +7968,7 @@
    "word": "MONSTERSPAWNER",
    "category": "block",
    "category_zh": "方块",
-   "creative": true,
+   "creative": false,
    "aliases": []
   },
   {
@@ -6753,7 +8283,7 @@
    "word": "INFESTEDSTONE",
    "category": "block",
    "category_zh": "方块",
-   "creative": true,
+   "creative": false,
    "aliases": []
   },
   {
@@ -6762,7 +8292,7 @@
    "word": "INFESTEDCOBBLESTONE",
    "category": "block",
    "category_zh": "方块",
-   "creative": true,
+   "creative": false,
    "aliases": []
   },
   {
@@ -6771,7 +8301,7 @@
    "word": "INFESTEDSTONEBRICKS",
    "category": "block",
    "category_zh": "方块",
-   "creative": true,
+   "creative": false,
    "aliases": []
   },
   {
@@ -6780,7 +8310,7 @@
    "word": "INFESTEDMOSSYSTONEBRICKS",
    "category": "block",
    "category_zh": "方块",
-   "creative": true,
+   "creative": false,
    "aliases": []
   },
   {
@@ -6789,7 +8319,7 @@
    "word": "INFESTEDCRACKEDSTONEBRICKS",
    "category": "block",
    "category_zh": "方块",
-   "creative": true,
+   "creative": false,
    "aliases": []
   },
   {
@@ -6798,7 +8328,7 @@
    "word": "INFESTEDCHISELEDSTONEBRICKS",
    "category": "block",
    "category_zh": "方块",
-   "creative": true,
+   "creative": false,
    "aliases": []
   },
   {
@@ -6807,7 +8337,7 @@
    "word": "INFESTEDDEEPSLATE",
    "category": "block",
    "category_zh": "方块",
-   "creative": true,
+   "creative": false,
    "aliases": []
   },
   {
