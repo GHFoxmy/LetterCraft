@@ -128,19 +128,19 @@ public final class ComposeService {
 	public static boolean craft(Container container, int inputSlots, int outputSlot, Player player, int wanted) {
 		String letters = LetterMath.sequence(container, inputSlots);
 		if (letters == null || letters.length() < MIN_WORD_LENGTH) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.no_letters"), true);
+			StatusMessenger.send(player, Component.translatable("message.lettercraft.no_letters"));
 			return false;
 		}
 
 		WordEntry entry = matchedEntry(letters);
 		if (entry == null) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.no_match", letters), true);
+			StatusMessenger.send(player, Component.translatable("message.lettercraft.no_match", letters));
 			return false;
 		}
 
 		DenyReason denial = denyReason(entry, player);
 		if (denial != DenyReason.NONE) {
-			player.displayClientMessage(Component.translatable(denialKey(denial)), true);
+			StatusMessenger.send(player, Component.translatable(denialKey(denial)));
 			return false;
 		}
 
@@ -149,7 +149,7 @@ public final class ComposeService {
 		ItemStack output = container.getItem(outputSlot);
 		if (!output.isEmpty()
 			&& (!ItemStack.isSameItemSameTags(output, result) || output.getCount() >= output.getMaxStackSize())) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.output_blocked"), true);
+			StatusMessenger.send(player, Component.translatable("message.lettercraft.output_blocked"));
 			return false;
 		}
 
@@ -158,7 +158,7 @@ public final class ComposeService {
 			: result.getMaxStackSize() - output.getCount();
 		int times = Math.min(Math.min(Math.max(1, wanted), craftsAvailable(container, inputSlots)), capacity);
 		if (times <= 0) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.output_blocked"), true);
+			StatusMessenger.send(player, Component.translatable("message.lettercraft.output_blocked"));
 			return false;
 		}
 
@@ -179,9 +179,9 @@ public final class ComposeService {
 
 		player.level().playSound(null, player.blockPosition(), SoundEvents.PLAYER_LEVELUP,
 			SoundSource.PLAYERS, 0.35F, 1.6F);
-		player.displayClientMessage(times > 1
+		StatusMessenger.send(player, times > 1
 			? Component.translatable("message.lettercraft.combined_many", result.getHoverName(), times)
-			: Component.translatable("message.lettercraft.combined", result.getHoverName()), true);
+			: Component.translatable("message.lettercraft.combined", result.getHoverName()));
 		return true;
 	}
 
@@ -236,20 +236,20 @@ public final class ComposeService {
 		int batches = 0;
 		if (!current.isEmpty()) {
 			if (!stackMore || !current.equals(entry.word())) {
-				player.displayClientMessage(Component.translatable("message.lettercraft.grid_not_empty"), true);
+				StatusMessenger.send(player, Component.translatable("message.lettercraft.grid_not_empty"));
 				return false;
 			}
 			batches = craftsAvailable(container, inputSlots);
 			if (batches >= MAX_BATCHES) {
-				player.displayClientMessage(
-					Component.translatable("message.lettercraft.grid_full", MAX_BATCHES), true);
+				StatusMessenger.send(player, 
+					Component.translatable("message.lettercraft.grid_full", MAX_BATCHES));
 				return false;
 			}
 		}
 
 		DenyReason denial = denyReason(entry, player);
 		if (denial != DenyReason.NONE) {
-			player.displayClientMessage(Component.translatable(denialKey(denial)), true);
+			StatusMessenger.send(player, Component.translatable(denialKey(denial)));
 			return false;
 		}
 
@@ -264,8 +264,8 @@ public final class ComposeService {
 			}
 		}
 		if (!missing.isEmpty()) {
-			player.displayClientMessage(
-				Component.translatable("message.lettercraft.missing_letters", String.join(" ", missing)), true);
+			StatusMessenger.send(player, 
+				Component.translatable("message.lettercraft.missing_letters", String.join(" ", missing)));
 			return false;
 		}
 
@@ -291,9 +291,9 @@ public final class ComposeService {
 
 		player.level().playSound(null, player.blockPosition(), SoundEvents.BOOK_PAGE_TURN,
 			SoundSource.PLAYERS, 0.6F, 1.0F);
-		player.displayClientMessage(target > 1
+		StatusMessenger.send(player, target > 1
 			? Component.translatable("message.lettercraft.filled_more", entry.name(), target)
-			: Component.translatable("message.lettercraft.filled", entry.name()), true);
+			: Component.translatable("message.lettercraft.filled", entry.name()));
 		return true;
 	}
 

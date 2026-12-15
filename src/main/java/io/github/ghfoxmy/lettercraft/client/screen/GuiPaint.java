@@ -1,6 +1,7 @@
 package io.github.ghfoxmy.lettercraft.client.screen;
 
 import io.github.ghfoxmy.lettercraft.common.GuiLayout;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
@@ -27,6 +28,30 @@ public final class GuiPaint {
 	public static final int INK = 0xFF3B2E17;
 
 	private GuiPaint() {
+	}
+
+	/**
+	 * 纸条上的文字：超出可用宽度时等比缩小（最小 62%），仍放不下就截断并加省略号。
+	 *
+	 * <p>纸条右侧还要放字母数，长单词（例如「Waxed Weathered Cut Copper Stairs」）按原尺寸画会顶出纸面，
+	 * 因此这里统一缩放到可用宽度内，保证右侧的数量始终有位置。</p>
+	 */
+	public static void fittedText(GuiGraphics graphics, Font font, String text, int x, int y,
+			int available, int color, boolean shadow) {
+		if (text.isEmpty() || available <= 8) {
+			return;
+		}
+		int width = font.width(text);
+		float scale = width > available ? Math.max(0.62F, (float) available / width) : 1.0F;
+		String shown = text;
+		if (width * scale > available) {
+			shown = font.plainSubstrByWidth(text, Math.max(4, (int) (available / scale) - 6)) + "…";
+		}
+		graphics.pose().pushPose();
+		graphics.pose().translate((float) x, (float) y, 0.0F);
+		graphics.pose().scale(scale, scale, 1.0F);
+		graphics.drawString(font, shown, 0, 0, color, shadow);
+		graphics.pose().popPose();
 	}
 
 	/** 绘制原版风格面板：灰底、白色亮边、深灰暗边与内圈高光。 */

@@ -20,6 +20,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 
 /**
  * 合成台右侧的配方书面板。
@@ -379,51 +380,53 @@ public final class RecipeBookPanel {
 		String range = indexes.isEmpty() ? "—" : (start + 1) + "-" + Math.min(start + perPage, indexes.size());
 		graphics.drawString(font, range, (WIDTH - font.width(range)) / 2, bottom, 0xFF8A7654, false);
 
-		// 悬停提示
+		// 悬停提示：先把内容算好，退出面板坐标系后再按屏幕坐标绘制。
+		// 面板整体做了 translate，若在面板坐标里画提示，提示会跟着偏移，靠近屏幕右边缘时整块被推出屏幕。
+		List<Component> tip = null;
+
 		if (hoveredRecipe >= 0) {
 			WordEntry entry = WordTable.recipeAt(hoveredRecipe);
 			if (entry != null) {
-				List<Component> lines = new ArrayList<>();
-				lines.add(WordTable.stackFor(entry).getHoverName());
-				lines.add(Component.translatable("gui.lettercraft.book_word", entry.name())
+				ItemStack icon = WordTable.stackFor(entry);
+				// 先放物品自己的提示行（名字、附魔等），与原版物品栏里看到的一致
+				tip = new ArrayList<>(icon.getTooltipLines(player, TooltipFlag.Default.NORMAL));
+				tip.add(Component.translatable("gui.lettercraft.book_word", entry.name())
 					.withStyle(ChatFormatting.GOLD));
-				lines.add(Component.translatable("gui.lettercraft.book_meta", entry.categoryZh(),
+				tip.add(Component.translatable("gui.lettercraft.book_meta", entry.categoryZh(),
 					entry.letterCount()).withStyle(ChatFormatting.GRAY));
 				if (entry.creative()) {
-					lines.add(Component.translatable("tooltip.lettercraft.creative")
+					tip.add(Component.translatable("tooltip.lettercraft.creative")
 						.withStyle(ChatFormatting.LIGHT_PURPLE));
 				}
 				ComposeService.DenyReason denial = ComposeService.denyReason(entry, player);
 				if (denial == ComposeService.DenyReason.VARIANT) {
-					lines.add(Component.translatable("gui.lettercraft.book_variant_blocked")
+					tip.add(Component.translatable("gui.lettercraft.book_variant_blocked")
 						.withStyle(ChatFormatting.RED));
 				} else if (denial == ComposeService.DenyReason.MODE) {
-					lines.add(Component.translatable("gui.lettercraft.book_mode_blocked")
+					tip.add(Component.translatable("gui.lettercraft.book_mode_blocked")
 						.withStyle(ChatFormatting.RED));
 				} else if (denial == ComposeService.DenyReason.CONFIG) {
-					lines.add(Component.translatable("gui.lettercraft.book_creative_blocked")
+					tip.add(Component.translatable("gui.lettercraft.book_creative_blocked")
 						.withStyle(ChatFormatting.RED));
 				} else if (craftable(entry, owned, player)) {
-					lines.add(Component.translatable("gui.lettercraft.book_click")
+					tip.add(Component.translatable("gui.lettercraft.book_click")
 						.withStyle(ChatFormatting.GREEN));
-					lines.add(Component.translatable("gui.lettercraft.book_click_more")
+					tip.add(Component.translatable("gui.lettercraft.book_click_more")
 						.withStyle(ChatFormatting.DARK_GREEN));
 				} else {
-					lines.add(Component.translatable("gui.lettercraft.book_missing", missing(entry, owned))
+					tip.add(Component.translatable("gui.lettercraft.book_missing", missing(entry, owned))
 						.withStyle(ChatFormatting.RED));
 				}
-				graphics.renderComponentTooltip(font, lines, mouseX - panelX, mouseY - panelY);
 			}
 		}
 
 		// 悬停开关时说明作用
 		if (toggleHovered) {
-			List<Component> lines = new ArrayList<>();
-			lines.add(Component.translatable("gui.lettercraft.only_craftable"));
-			lines.add(Component.translatable(
+			tip = new ArrayList<>();
+			tip.add(Component.translatable("gui.lettercraft.only_craftable"));
+			tip.add(Component.translatable(
 					this.craftableOnly ? "gui.lettercraft.only_craftable_on" : "gui.lettercraft.only_craftable_off")
 				.withStyle(ChatFormatting.GRAY));
-			graphics.renderComponentTooltip(font, lines, mouseX - panelX, mouseY - panelY);
 		}
 
 		// 悬停页签时说明是哪个分类
@@ -431,12 +434,15 @@ public final class RecipeBookPanel {
 		if (hoveredTab >= 0 && hoveredTab < categories.size()) {
 			String label = WordTable.categoryLabel(categories.get(hoveredTab));
 			int count = WordTable.indexesOf(categories.get(hoveredTab)).size();
-			graphics.renderComponentTooltip(font,
-				List.of(Component.translatable("gui.lettercraft.book_tab", label, count)),
-				mouseX - panelX, mouseY - panelY);
+			tip = List.of(Component.translatable("gui.lettercraft.book_tab", label, count));
 		}
 
 		graphics.pose().popPose();
+
+		// 用屏幕坐标画提示，界面靠右时原版会自动翻到光标左侧
+		if (tip != null && !tip.isEmpty()) {
+			graphics.renderComponentTooltip(font, tip, mouseX, mouseY);
+		}
 	}
 
 	/** 点面板或页签；返回 true 表示这次点击被配方书吃掉了。 */

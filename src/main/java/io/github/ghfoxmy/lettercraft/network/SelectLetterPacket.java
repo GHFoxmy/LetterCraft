@@ -1,8 +1,11 @@
 package io.github.ghfoxmy.lettercraft.network;
 
+import io.github.ghfoxmy.lettercraft.util.LetterMath;
 import io.github.ghfoxmy.lettercraft.util.PouchData;
+import io.github.ghfoxmy.lettercraft.util.StatusMessenger;
 import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
@@ -39,8 +42,13 @@ public class SelectLetterPacket {
 			if (carried.isEmpty()) {
 				return;
 			}
-			PouchData.cycleSelected(carried, this.step);
+			int selected = PouchData.cycleSelected(carried, this.step);
 			player.containerMenu.broadcastChanges();
+			// 滚轮本身没有任何可见反馈，这里回一句「下一次取出：X」，界面打开时也看得见
+			if (selected >= 0) {
+				StatusMessenger.send(player, Component.translatable("message.lettercraft.pouch_next",
+					Component.literal(String.valueOf(LetterMath.letterOf(selected)))));
+			}
 		});
 		ctx.setPacketHandled(true);
 	}

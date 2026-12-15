@@ -3,6 +3,7 @@ package io.github.ghfoxmy.lettercraft.item;
 import io.github.ghfoxmy.lettercraft.registry.ModItems;
 import io.github.ghfoxmy.lettercraft.util.LetterMath;
 import io.github.ghfoxmy.lettercraft.util.PouchData;
+import io.github.ghfoxmy.lettercraft.util.StatusMessenger;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -48,7 +49,7 @@ public class LetterPouchItem extends Item {
 
 		int letter = PouchData.selectedLetter(pouch);
 		if (letter < 0) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.pouch_empty"), true);
+			StatusMessenger.send(player, Component.translatable("message.lettercraft.pouch_empty"));
 			return InteractionResultHolder.sidedSuccess(pouch, false);
 		}
 
@@ -58,8 +59,8 @@ public class LetterPouchItem extends Item {
 		if (!player.getInventory().add(taken)) {
 			player.drop(taken, false);
 		}
-		player.displayClientMessage(Component.translatable("message.lettercraft.pouch_took",
-			Component.literal(String.valueOf(LetterMath.letterOf(letter)))), true);
+		StatusMessenger.send(player, Component.translatable("message.lettercraft.pouch_took",
+			Component.literal(String.valueOf(LetterMath.letterOf(letter)))));
 		level.playSound(null, player.blockPosition(), SoundEvents.BUNDLE_REMOVE_ONE,
 			SoundSource.PLAYERS, 0.8F, 1.0F);
 		return InteractionResultHolder.sidedSuccess(pouch, false);

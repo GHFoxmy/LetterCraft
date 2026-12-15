@@ -30,17 +30,17 @@ public final class DecomposeService {
 	public static boolean decompose(Container input, Player player) {
 		ItemStack stack = input.getItem(0);
 		if (stack.isEmpty()) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.empty_input"), true);
+			StatusMessenger.send(player, Component.translatable("message.lettercraft.empty_input"));
 			return false;
 		}
 		if (stack.is(ModItems.LETTER_POUCH.get())) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.pouch_not_decomposable"), true);
+			StatusMessenger.send(player, Component.translatable("message.lettercraft.pouch_not_decomposable"));
 			return false;
 		}
 
 		String word = WordTable.decompositionWord(stack);
 		if (word == null || word.length() < MIN_WORD_LENGTH) {
-			player.displayClientMessage(Component.translatable("message.lettercraft.no_word"), true);
+			StatusMessenger.send(player, Component.translatable("message.lettercraft.no_word"));
 			return false;
 		}
 
@@ -63,8 +63,8 @@ public final class DecomposeService {
 			}
 		}
 
-		player.displayClientMessage(
-			Component.translatable("message.lettercraft.decomposed", amount, itemName, total), true);
+		StatusMessenger.send(player, 
+			Component.translatable("message.lettercraft.decomposed", amount, itemName, total));
 		return true;
 	}
 }

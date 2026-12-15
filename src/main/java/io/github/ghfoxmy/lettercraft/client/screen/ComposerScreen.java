@@ -181,19 +181,15 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 			count = Component.translatable("gui.lettercraft.letter_count", LetterMath.total(spelled));
 		}
 
-		// 长单词与物品名同时显示会超出纸条宽度：先退化为仅显示拼写，再退化为截断拼写。
-		int available = right - textX;
-		if (this.font.width(line) > available) {
+		// 单词、物品名与次数要挤在一条纸条里：先退化为仅显示拼写，再按可用宽度缩放，
+		// 右侧次数始终保持可见，长单词不会把它挤掉。
+		int countWidth = this.font.width(count);
+		int available = Math.max(16, right - textX - countWidth - 8);
+		if (this.font.width(line) > available / 0.85F && !preview.isEmpty()) {
 			line = Component.translatable("gui.lettercraft.spelling_only", spelled);
 		}
-		if (this.font.width(line) > available) {
-			line = Component.literal(this.font.plainSubstrByWidth(spelled, available - 6) + "…");
-		}
-
-		graphics.drawString(this.font, line, textX, textY, color, false);
-		if (this.font.width(line) + this.font.width(count) + 8 <= available) {
-			graphics.drawString(this.font, count, right - this.font.width(count), textY, 0x6A5A3A, false);
-		}
+		GuiPaint.fittedText(graphics, this.font, line.getString(), textX, textY, available, color, false);
+		graphics.drawString(this.font, count, right - countWidth, textY, 0x6A5A3A, false);
 	}
 
 	@Override

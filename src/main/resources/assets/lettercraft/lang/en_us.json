@@ -62,6 +62,7 @@
   "message.lettercraft.pouch_nothing": "No letters in your inventory",
   "message.lettercraft.pouch_empty": "The pouch is empty",
   "message.lettercraft.pouch_took": "Took letter %s",
+  "message.lettercraft.pouch_next": "Next out: %s",
   "message.lettercraft.pouch_not_decomposable": "The pouch cannot be split",
   "tooltip.lettercraft.pouch_empty": "Empty pouch",
   "tooltip.lettercraft.pouch_total": "%s letters inside",

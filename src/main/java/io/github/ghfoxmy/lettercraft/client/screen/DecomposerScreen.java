@@ -86,16 +86,17 @@ public class DecomposerScreen extends AbstractContainerScreen<DecomposerMenu> {
 		}
 
 		String name = entry.name();
-		graphics.drawString(this.font, name, textX, textY, 0x8A5A00, false);
-
 		int perItem = entry.letterCount();
 		int count = stack.getCount();
 		Component info = count <= 1
 			? Component.translatable("gui.lettercraft.letter_count", perItem)
 			: Component.translatable("gui.lettercraft.stack_letters", count, perItem * count);
+
+		// 单词与数量各占一侧：单词按可用宽度缩放，数量永远画在最右侧，长单词不会把它挤掉
 		int right = GuiLayout.Decomposer.STRIP_RIGHT;
-		if (this.font.width(name) + this.font.width(info) + 8 <= right - textX) {
-			graphics.drawString(this.font, info, right - this.font.width(info), textY, 0x6A5A3A, false);
-		}
+		int infoWidth = this.font.width(info);
+		int available = right - textX - infoWidth - 6;
+		GuiPaint.fittedText(graphics, this.font, name, textX, textY, available, 0x8A5A00, false);
+		graphics.drawString(this.font, info, right - infoWidth, textY, 0x6A5A3A, false);
 	}
 }

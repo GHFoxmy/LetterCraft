@@ -13,7 +13,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
  */
 public final class ModNetwork {
 
-	private static final String VERSION = "1";
+	private static final String VERSION = "2";
 
 	public static final SimpleChannel CHANNEL = NetworkRegistry.ChannelBuilder
 		.named(new ResourceLocation(LettercraftMod.MOD_ID, "main"))
@@ -30,5 +30,7 @@ public final class ModNetwork {
 		int id = 0;
 		CHANNEL.registerMessage(id++, SelectLetterPacket.class, SelectLetterPacket::encode,
 			SelectLetterPacket::new, SelectLetterPacket::handle);
+		CHANNEL.registerMessage(id++, StatusPacket.class, StatusPacket::encode,
+			StatusPacket::new, StatusPacket::handle);
 	}
 }

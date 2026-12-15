@@ -62,6 +62,7 @@
   "message.lettercraft.pouch_nothing": "背包里没有字母",
   "message.lettercraft.pouch_empty": "储存袋是空的",
   "message.lettercraft.pouch_took": "取出字母 %s",
+  "message.lettercraft.pouch_next": "下一次取出：%s",
   "message.lettercraft.pouch_not_decomposable": "字母储存袋不能分解",
   "tooltip.lettercraft.pouch_empty": "空袋子",
   "tooltip.lettercraft.pouch_total": "共 %s 个字母",
