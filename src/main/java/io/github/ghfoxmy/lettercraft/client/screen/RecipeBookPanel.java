@@ -168,12 +168,17 @@ public final class RecipeBookPanel {
 			}
 			base = categories.isEmpty() ? List.of() : WordTable.indexesOf(categories.get(this.tab));
 		}
-		// 当前游戏模式下根本合不出来的条目（创造专属、内容无法还原）不列出来，
-		// 免得玩家照着摆盘再被拒；创造模式或配置放开时照常显示。
+		// 能合成的条目照常列出；「只能分解」的条目与游戏模式无关，也照常列出（图标变暗、悬停写明原因），
+		// 否则玩家在书里根本看不到烟花火箭、成书这些配方，会以为词表里没有。
+		// 创造专属条目仍按当前模式隐藏，免得玩家照着摆盘再被拒。
 		List<Integer> visible = new ArrayList<>(base.size());
 		for (int index : base) {
 			WordEntry entry = WordTable.recipeAt(index);
-			if (entry != null && ComposeService.craftAllowed(entry, player)) {
+			if (entry == null) {
+				continue;
+			}
+			ComposeService.DenyReason denial = ComposeService.denyReason(entry, player);
+			if (denial == ComposeService.DenyReason.NONE || denial == ComposeService.DenyReason.VARIANT) {
 				visible.add(index);
 			}
 		}

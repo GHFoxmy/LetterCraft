@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![Minecraft](https://img.shields.io/badge/Minecraft-1.20.1-informational)
 ![Forge](https://img.shields.io/badge/Forge-47.1.3-informational)
-![Version](https://img.shields.io/badge/version-0.8.0-blue)
+![Version](https://img.shields.io/badge/version-0.9.0-blue)
 [![build](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml/badge.svg)](https://github.com/GHFoxmy/LetterCraft/actions/workflows/build.yml)
 
 LetterCraft is a Minecraft mod. The **Letter Decomposer** splits an item into individual letter items
@@ -72,7 +72,8 @@ Download the latest build from [Releases](https://github.com/GHFoxmy/LetterCraft
   their enchantment in the current language (e.g. "Aqua Affinity Enchanted Book"), and long / strong
   potions decompose back into the same recipe. Written books, filled maps, firework rockets and firework
   stars stay decompose-only, because their content is text, map data and colour combinations that no
-  official name can reproduce.
+  official name can reproduce. They are still listed in the recipe book with a dimmed icon and a red
+  "variant item: decompose only" line, so the recipes are never silently missing.
 
 ## Requirements
 
@@ -85,7 +86,7 @@ Download the latest build from [Releases](https://github.com/GHFoxmy/LetterCraft
 ## Installation
 
 1. Install Minecraft 1.20.1 with Forge 47.1.x.
-2. Place `lettercraft-0.8.0.jar` into the `mods/` directory.
+2. Place `lettercraft-0.9.0.jar` into the `mods/` directory.
 3. Launch the game. All items appear under the *LetterCraft* creative tab.
 
 ## Getting started
@@ -151,7 +152,7 @@ JDK 17 is required:
 ./gradlew build
 ```
 
-The artifact is written to `build/libs/lettercraft-0.8.0.jar` and is already reobfuscated to SRG names.
+The artifact is written to `build/libs/lettercraft-0.9.0.jar` and is already reobfuscated to SRG names.
 
 On Windows no extra step is needed. On Linux or macOS, if `./gradlew` reports `Permission denied`, run `bash ./gradlew build` or `chmod +x gradlew` first.
 
