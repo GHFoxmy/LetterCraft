@@ -4,7 +4,7 @@ plugins {
 	id 'net.minecraftforge.gradle' version '[6.0,6.2)'
 }
 
-version = '0.5.0'
+version = '0.6.0'
 group = 'io.github.ghfoxmy.lettercraft'
 base {
 	archivesName = 'lettercraft'
@@ -47,10 +47,32 @@ repositories {
 		name = 'MinecraftForge'
 		url = 'https://maven.minecraftforge.net/'
 	}
+	// 玉（Jade）的编译期依赖，运行期由玩家安装的 Jade 提供。
+	// 该仓库只提供构件本体、没有 POM，因此按构件直接解析。
+	maven {
+		name = 'Modrinth'
+		url = 'https://api.modrinth.com/maven'
+		content {
+			includeGroup 'maven.modrinth'
+		}
+		metadataSources {
+			artifact()
+		}
+	}
 }
 
 dependencies {
 	minecraft 'net.minecraftforge:forge:1.20.1-47.1.3'
+
+	// 玉（Jade）只用于编译期接口，运行期由玩家安装的 Jade 提供。
+	// 默认从 Modrinth 仓库取；无法访问其下载域名时，用 -PjadeJar=<本地 jar> 指向已下载的 Jade，
+	// 两种情况产出的 jar 完全相同。
+	def jadeJar = providers.gradleProperty('jadeJar').map { file(it) }
+	if (jadeJar.isPresent()) {
+		compileOnly files(jadeJar.get())
+	} else {
+		compileOnly 'maven.modrinth:jade:11.13.3+forge'
+	}
 }
 
 tasks.withType(JavaCompile).configureEach {

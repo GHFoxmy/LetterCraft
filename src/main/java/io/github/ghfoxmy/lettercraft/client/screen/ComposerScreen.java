@@ -114,7 +114,6 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 		// 配方书位于面板外侧，最后绘制，不会遮挡字母格。
 		if (this.book.isOpen()) {
 			if (this.searchField != null) {
-				this.book.setFieldFocused(this.searchField.isFocused());
 				this.searchField.tick();
 			}
 			this.book.render(graphics, this.font, this.bookX(), this.bookY(), mouseX, mouseY,
@@ -123,6 +122,8 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 				this.searchField.render(graphics, mouseX, mouseY, partialTick);
 			}
 		}
+		SlotTips.render(graphics, this.font, this.menu, this.hoveredSlot,
+			this.leftPos, this.topPos, this.menu.getCarried().isEmpty(), mouseX, mouseY);
 	}
 
 	@Override
@@ -133,8 +134,7 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 		GuiPaint.header(graphics, this.imageWidth);
 		GuiPaint.paperStrip(graphics, GuiLayout.Composer.STRIP_X, GuiLayout.Composer.STRIP_Y,
 			GuiLayout.Composer.STRIP_WIDTH, GuiLayout.Composer.STRIP_HEIGHT);
-		GuiPaint.playerInventory(graphics, GuiLayout.Composer.playerInvX(), GuiLayout.Composer.INV_Y);
-		GuiPaint.slots(graphics, this.menu, GuiLayout.Composer.CONTAINER_SLOTS);
+		GuiPaint.slots(graphics, this.menu);
 		GuiPaint.arrowRight(graphics, GuiLayout.Composer.ARROW_X, GuiLayout.Composer.ARROW_Y);
 		graphics.pose().popPose();
 	}
@@ -198,29 +198,24 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 
 	@Override
 	public boolean mouseClicked(double mouseX, double mouseY, int button) {
-		boolean wasOpen = this.book.isOpen();
-		if (this.book.isOpen()) {
-			// 搜索框优先：点它只移动光标，不触发后面的格子和翻页
-			if (this.searchField != null && this.searchField.mouseClicked(mouseX, mouseY, button)) {
-				return true;
-			}
-			if (this.searchField != null) {
-				this.searchField.setFocused(false);
-			}
-			if (this.book.mouseClicked(mouseX, mouseY, this.bookX(), this.bookY(),
-					this.minecraft == null ? null : this.minecraft.player,
-					index -> sendButton(ComposerMenu.BOOK_BASE + index))) {
-				// 点完配方继续能打字：焦点交还搜索框
-				if (this.searchField != null && this.book.isOpen()) {
-					this.searchField.setFocused(true);
-				}
-				// 点到面板外侧会关书，此时按钮文案也要跟着从「收起书」变回「配方书」
-				if (wasOpen != this.book.isOpen()) {
-					this.rebuildWidgets();
-				}
-				return true;
-			}
+		if (!this.book.isOpen()) {
+			return super.mouseClicked(mouseX, mouseY, button);
 		}
+		// 搜索框优先：点它只移动光标，不触发后面的格子和翻页
+		if (this.searchField != null && this.searchField.mouseClicked(mouseX, mouseY, button)) {
+			return true;
+		}
+		if (this.book.mouseClicked(mouseX, mouseY, this.bookX(), this.bookY(),
+				this.minecraft == null ? null : this.minecraft.player,
+				index -> sendButton(ComposerMenu.BOOK_BASE + index))) {
+			// 点完配方继续能打字：焦点交还搜索框
+			if (this.searchField != null && this.book.isOpen()) {
+				this.searchField.setFocused(true);
+			}
+			return true;
+		}
+		// 点到配方书以外的区域（合成、清空、字母格、物品栏）：照常交给界面处理，
+		// 配方书保持展开，按钮一次点击就能生效。
 		return super.mouseClicked(mouseX, mouseY, button);
 	}
 
@@ -238,6 +233,11 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 	@Override
 	public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
 		if (this.book.isOpen()) {
+			// 书展开时键盘归搜索框所有：先收回焦点，避免 E / Q 之类的容器快捷键误触发
+			if (this.searchField != null && !this.searchField.isFocused()
+				&& keyCode != 256 && keyCode != 257 && keyCode != 335) {
+				this.searchField.setFocused(true);
+			}
 			// 退格、方向键、全选与复制粘贴交给输入框组件
 			if (this.searchField != null && this.searchField.isFocused()
 				&& this.searchField.keyPressed(keyCode, scanCode, modifiers)) {
@@ -269,7 +269,12 @@ public class ComposerScreen extends AbstractContainerScreen<ComposerMenu> {
 	public boolean charTyped(char codePoint, int modifiers) {
 		// 配方书展开时，键盘输入全部进入搜索框，不再触发容器快捷键
 		if (this.book.isOpen()) {
-			return this.searchField != null && this.searchField.charTyped(codePoint, modifiers);
+			if (this.searchField == null) {
+				return false;
+			}
+			// 之前在别处点过鼠标导致焦点丢失时，直接打字也能继续搜
+			this.searchField.setFocused(true);
+			return this.searchField.charTyped(codePoint, modifiers);
 		}
 		return super.charTyped(codePoint, modifiers);
 	}

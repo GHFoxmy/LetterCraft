@@ -6,9 +6,15 @@ import io.github.ghfoxmy.lettercraft.util.LetterMath;
 import io.github.ghfoxmy.lettercraft.util.WordEntry;
 import io.github.ghfoxmy.lettercraft.util.WordTable;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.function.IntConsumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -61,12 +67,15 @@ public final class RecipeBookPanel {
 	/** 搜索框可输入的最大字符数。 */
 	public static final int QUERY_LIMIT = 24;
 
+	/** 当前语言下每个条目的物品名（小写）缓存；切换语言时清空。 */
+	private static final Map<Integer, String> DISPLAY_NAMES = new HashMap<>();
+	private static String displayLanguage = "";
+
 	private boolean open;
 	private int tab;
 	private int page;
 	private String query = "";
 	private boolean craftableOnly;
-	private boolean fieldFocused;
 
 	public boolean isOpen() {
 		return this.open;
@@ -90,13 +99,22 @@ public final class RecipeBookPanel {
 		return !this.query.isBlank();
 	}
 
-	/** 搜索可接受的字符：词表只有 A–Z、数字与少量分隔符，其他字符一律丢弃。 */
+	/** 搜索可接受的字符：字母、数字、常见分隔符，以及中文（按当前语言的物品名搜索）。 */
 	public static boolean isSearchChar(char c) {
-		return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
-			|| (c >= '0' && c <= '9') || c == ' ' || c == '-' || c == '_';
+		if (Character.isISOControl(c)) {
+			return false;
+		}
+		if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')) {
+			return true;
+		}
+		if (c == ' ' || c == '-' || c == '_' || c == '\'') {
+			return true;
+		}
+		// 中日韩统一表意文字：直接输入中文物品名也能搜
+		return Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN;
 	}
 
-	/** 由输入框组件回写搜索词；只保留可搜索的字符并统一大写，与词表一致。 */
+	/** 由输入框组件回写搜索词；只保留可搜索的字符，英文统一大写，与词表一致。 */
 	public void setQuery(String value) {
 		StringBuilder builder = new StringBuilder();
 		for (int i = 0; i < value.length() && builder.length() < QUERY_LIMIT; i++) {
@@ -115,11 +133,6 @@ public final class RecipeBookPanel {
 	public void clearQuery() {
 		this.query = "";
 		this.page = 0;
-	}
-
-	/** 输入框是否获得焦点，用于决定空白时是否绘制占位提示。 */
-	public void setFieldFocused(boolean focused) {
-		this.fieldFocused = focused;
 	}
 
 	public boolean craftableOnly() {
@@ -146,7 +159,7 @@ public final class RecipeBookPanel {
 	private List<Integer> currentIndexes(Player player) {
 		List<Integer> base;
 		if (this.hasQuery()) {
-			base = WordTable.search(this.query);
+			base = search(this.query);
 		} else {
 			List<String> categories = categories();
 			if (this.tab >= categories.size()) {
@@ -171,6 +184,51 @@ public final class RecipeBookPanel {
 	private int pageCount(Player player) {
 		int size = currentIndexes(player).size();
 		return Math.max(1, (size + perPage() - 1) / perPage());
+	}
+
+	/**
+	 * 搜索入口：英文单词与英文名交给词表；查询里含中文时，再按当前语言下的物品名与分类名匹配。
+	 *
+	 * <p>物品名来自 {@code ItemStack#getHoverName()}，也就是玩家实际在界面上看到的名字，
+	 * 因此中文客户端可以直接用「苹果」「钻石剑」这类名字搜索。</p>
+	 */
+	private static List<Integer> search(String query) {
+		List<Integer> hits = new ArrayList<>(WordTable.search(query));
+		if (!hasHan(query)) {
+			return hits;
+		}
+		String needle = query.toLowerCase(Locale.ROOT);
+		String language = Minecraft.getInstance().getLanguageManager().getSelected();
+		if (!language.equals(displayLanguage)) {
+			DISPLAY_NAMES.clear();
+			displayLanguage = language;
+		}
+		Set<Integer> seen = new HashSet<>(hits);
+		for (int index = 0; index < WordTable.size(); index++) {
+			WordEntry entry = WordTable.recipeAt(index);
+			if (entry == null) {
+				continue;
+			}
+			boolean hit = displayName(index).contains(needle) || entry.categoryZh().contains(needle);
+			if (hit && seen.add(index)) {
+				hits.add(index);
+			}
+		}
+		return hits;
+	}
+
+	/** 查询是否含中文；只有含中文时才需要按本地化物品名比对。 */
+	private static boolean hasHan(String query) {
+		return query.chars().anyMatch(c -> Character.UnicodeScript.of(c) == Character.UnicodeScript.HAN);
+	}
+
+	/** 当前语言下的物品名（小写），按词条下标缓存，切换语言时整体失效。 */
+	private static String displayName(int index) {
+		return DISPLAY_NAMES.computeIfAbsent(index, key -> {
+			WordEntry entry = WordTable.recipeAt(key);
+			return entry == null ? "" : new ItemStack(entry.item()).getHoverName().getString()
+				.toLowerCase(Locale.ROOT);
+		});
 	}
 
 	public void scroll(double delta, Player player) {
@@ -229,13 +287,14 @@ public final class RecipeBookPanel {
 		// 搜索框底板：文字由界面上的输入框组件绘制，这里只负责纸面质感与占位提示
 		graphics.fill(FIELD_X, FIELD_Y, TOGGLE_X - 2, FIELD_Y + FIELD_H, FIELD_BG);
 		border(graphics, FIELD_X, FIELD_Y, FIELD_W, FIELD_H, FIELD_LINE);
-		if (this.query.isEmpty() && !this.fieldFocused) {
+		if (this.query.isEmpty()) {
 			String hint = Component.translatable("gui.lettercraft.search_hint").getString();
-			int inner = FIELD_W - 6;
+			int inner = FIELD_W - 10;
 			while (!hint.isEmpty() && font.width(hint) > inner) {
 				hint = hint.substring(0, hint.length() - 1);
 			}
-			graphics.drawString(font, hint, FIELD_X + 3, FIELD_Y + 3, 0xFFA08A62, false);
+			// 输入框常驻焦点，光标停在 FIELD_X+3：提示右移一格，避免和光标叠在一起
+			graphics.drawString(font, hint, FIELD_X + 5, FIELD_Y + 3, 0xFFA08A62, false);
 		}
 
 		// 「只显示可合成」开关：关时是纸色小按钮，开时变绿并显示对勾
@@ -389,8 +448,9 @@ public final class RecipeBookPanel {
 
 		boolean inside = x >= -1 && x < WIDTH + 1 && y >= -TAB_HEIGHT && y < HEIGHT + 1;
 		if (!inside) {
-			this.open = false;
-			return true;
+			// 面板外的点击不属于配方书：不关书、也不吞掉这次点击，
+			// 让「合成」「清空」、字母格与物品栏一次点击就能用。
+			return false;
 		}
 
 		// 搜索框与开关：开关切换筛选，搜索框的点击已由输入框组件处理

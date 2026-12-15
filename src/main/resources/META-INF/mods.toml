@@ -6,7 +6,7 @@ issueTrackerURL="https://github.com/GHFoxmy/LetterCraft/issues"
 
 [[mods]]
 modId="lettercraft"
-version="0.5.0"
+version="0.6.0"
 displayName="字母工坊 LetterCraft"
 logoFile="icon.png"
 authors="LetterCraft Contributors"
@@ -28,4 +28,11 @@ description='''
     mandatory=true
     versionRange="[1.20.1,1.21)"
     ordering="NONE"
+    side="BOTH"
+
+[[dependencies.lettercraft]]
+    modId="jade"
+    mandatory=false
+    versionRange="[11,)"
+    ordering="AFTER"
     side="BOTH"

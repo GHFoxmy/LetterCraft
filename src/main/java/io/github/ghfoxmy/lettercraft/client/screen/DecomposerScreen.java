@@ -41,6 +41,14 @@ public class DecomposerScreen extends AbstractContainerScreen<DecomposerMenu> {
 	}
 
 	@Override
+	public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+		super.render(graphics, mouseX, mouseY, partialTick);
+		// 物品栏是逐格绘制的，补一层兜底提示：鼠标停在任意格子上都能看到物品信息
+		SlotTips.render(graphics, this.font, this.menu, this.hoveredSlot,
+			this.leftPos, this.topPos, this.menu.getCarried().isEmpty(), mouseX, mouseY);
+	}
+
+	@Override
 	protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
 		graphics.pose().pushPose();
 		graphics.pose().translate((float) this.leftPos, (float) this.topPos, 0.0F);
@@ -49,8 +57,7 @@ public class DecomposerScreen extends AbstractContainerScreen<DecomposerMenu> {
 		GuiPaint.paperStrip(graphics,
 			GuiLayout.Decomposer.STRIP_X, GuiLayout.Decomposer.STRIP_Y,
 			GuiLayout.Decomposer.STRIP_WIDTH, GuiLayout.Decomposer.STRIP_HEIGHT);
-		GuiPaint.playerInventory(graphics, GuiLayout.Decomposer.playerInvX(), GuiLayout.Decomposer.INV_Y);
-		GuiPaint.slots(graphics, this.menu, 1);
+		GuiPaint.slots(graphics, this.menu);
 		graphics.pose().popPose();
 	}
 

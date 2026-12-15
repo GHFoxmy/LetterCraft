@@ -6,8 +6,9 @@ import io.github.ghfoxmy.lettercraft.util.WordTable;
  * 工作台界面的尺寸与槽位坐标定义。
  *
  * <p>坐标集中在此处定义，菜单（服务端槽位）与界面（客户端绘制）均从此处取值，避免两处常量漂移。
- * 面板与工作台自有槽位由代码绘制，玩家物品栏段直接铺原版 {@code inventory.png} 的对应区域，
- * 因此界面没有随包贴图，也不存在贴图与槽位对不齐的问题。</p>
+ * 所有槽位（含玩家背包与快捷栏）都由代码按 {@code Slot} 坐标逐格绘制：不铺原版
+ * {@code inventory.png} 的整段贴图，所以既没有贴图自带的边框接缝，也不会出现贴图格子与
+ * 物品坐标差一两个像素的问题。</p>
  *
  * <p>合成台格位数量不写死：取词表中最长单词的字母数（当前为
  * {@code WAYFINDERARMORTRIMSMITHINGTEMPLATE}，34 个字母）。每行最多 12 格，宽度因此封顶，
@@ -24,11 +25,8 @@ public final class GuiLayout {
 	/** 相邻槽位的间距。 */
 	public static final int PITCH = 18;
 
-	/** 原版 inventory.png 中玩家背包段的尺寸与起点：只含 3 行背包 + 快捷栏。 */
-	public static final int VANILLA_INV_WIDTH = 176;
-	public static final int VANILLA_INV_HEIGHT = 83;
-	public static final int VANILLA_INV_U = 0;
-	public static final int VANILLA_INV_V = 83;
+	/** 9 列物品栏的总宽度，用来把整块物品栏在面板内居中。 */
+	public static final int INV_GROUP_WIDTH = 9 * PITCH;
 
 	/** 玩家背包左上角 x 坐标。 */
 	public static final int INV_X = 8;
@@ -57,11 +55,13 @@ public final class GuiLayout {
 		public static final int LABEL_Y = 72;
 		public static final int INV_X = GuiLayout.INV_X;
 		public static final int INV_Y = 84;
-		public static final int HOTBAR_Y = 142;
 
-		/** 玩家背包首列在面板内的 x 坐标：原版背包段在面板里居中。 */
+		/** 快捷栏与第三行背包的间距取原版的 58。 */
+		public static final int HOTBAR_Y = INV_Y + 58;
+
+		/** 玩家背包首列在面板内的 x 坐标：整块物品栏在面板里居中。 */
 		public static int playerInvX() {
-			return (WIDTH - GuiLayout.VANILLA_INV_WIDTH) / 2 + GuiLayout.INV_X;
+			return (WIDTH - GuiLayout.INV_GROUP_WIDTH) / 2;
 		}
 
 		private Decomposer() {
@@ -114,7 +114,8 @@ public final class GuiLayout {
 		public static final int STRIP_RIGHT = STRIP_X + STRIP_WIDTH - 4;
 
 		public static final int ARROW_X = STRIP_X + STRIP_WIDTH + 2;
-		public static final int ARROW_Y = STRIP_Y + 5;
+		/** 箭头纵向与成果槽中线对齐：成果槽物品区上沿 +4 正好是 7 像素高箭头的中心。 */
+		public static final int ARROW_Y = OUTPUT_Y + 4;
 
 		/** 三个按钮（合成、清空、配方书）平分面板宽度。 */
 		public static final int BUTTON_Y = STRIP_Y + 22;
@@ -127,14 +128,16 @@ public final class GuiLayout {
 		public static final int LABEL_Y = BUTTON_Y + 23;
 		public static final int INV_X = GuiLayout.INV_X;
 		public static final int INV_Y = LABEL_Y + 12;
-		public static final int HOTBAR_Y = INV_Y + 60;
 
-		/** 面板底边与原版背包段的底边对齐，避免物品栏下方留一条空白。 */
-		public static final int HEIGHT = INV_Y + GuiLayout.VANILLA_INV_HEIGHT - 1;
+		/** 快捷栏与第三行背包的间距取原版的 58：行距 18、多出的 4 像素是分隔。 */
+		public static final int HOTBAR_Y = INV_Y + 58;
 
-		/** 玩家背包首列在面板内的 x 坐标：原版背包段在面板里居中。 */
+		/** 面板高度：物品栏底部（快捷栏下沿）再留 6 像素底边。 */
+		public static final int HEIGHT = HOTBAR_Y + GuiLayout.SLOT + 6;
+
+		/** 玩家背包首列在面板内的 x 坐标：整块物品栏在面板里居中。 */
 		public static int playerInvX() {
-			return (WIDTH - GuiLayout.VANILLA_INV_WIDTH) / 2 + GuiLayout.INV_X;
+			return (WIDTH - GuiLayout.INV_GROUP_WIDTH) / 2;
 		}
 
 		/** 配方书：位于界面右侧的独立面板，不遮挡字母格。 */

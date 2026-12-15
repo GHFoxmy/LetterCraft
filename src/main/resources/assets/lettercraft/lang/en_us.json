@@ -93,5 +93,6 @@
   "message.lettercraft.variant_blocked": "This item's variant cannot be rebuilt from letters; it can only be split",
   "message.lettercraft.mode_blocked": "Survival and adventure cannot craft this item; switch to creative mode",
   "gui.lettercraft.book_variant_blocked": "Variant item: split only, never craft",
-  "gui.lettercraft.book_mode_blocked": "Creative mode only"
+  "gui.lettercraft.book_mode_blocked": "Creative mode only",
+  "gui.lettercraft.jade_word": "Word: %1$s (%2$s letters)"
 }
